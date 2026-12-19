@@ -30,9 +30,7 @@ html.slide-mode body {
 }
 
 html.slide-mode .site-header {
-  background: rgba(247, 241, 232, 0.94);
-  -webkit-backdrop-filter: blur(14px) saturate(1.25);
-  backdrop-filter: blur(14px) saturate(1.25);
+  background: rgba(247, 241, 232, 0.97);
   border-bottom-color: var(--line);
 }
 
@@ -64,6 +62,7 @@ html.slide-mode main#main > footer {
   scroll-snap-stop: always;
   scrollbar-width: thin;
   -webkit-overflow-scrolling: touch;
+  contain: layout style;
 }
 
 html.slide-mode .reveal {
@@ -84,9 +83,7 @@ html.slide-mode .slide-controls {
   padding: 6px 8px;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
-  background: rgba(247, 241, 232, 0.94);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: rgba(247, 241, 232, 0.96);
   box-shadow: var(--shadow-1);
 }
 .slide-controls button {

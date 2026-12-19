@@ -86,9 +86,24 @@
     return true;
   }
 
-  function update() {
+  var navLinks = [];
+  var lastReportedIndex = -1;
+
+  function cacheNav() {
+    navLinks = $$(".nav-links a").map(function (a) {
+      var target = null;
+      try { target = document.querySelector(a.getAttribute("href") || ""); }
+      catch (e) { /* invalid selector */ }
+      return { el: a, target: target };
+    });
+  }
+
+  function update(force) {
     if (!slides.length) return;
-    index = currentIndex();
+    var next = currentIndex();
+    if (!force && next === lastReportedIndex) return;
+    index = next;
+    lastReportedIndex = next;
     if (counter) {
       var cur = slides[index];
       var key = cur.id || (index === 0 ? "hero" : "");
@@ -98,11 +113,10 @@
     }
     if (prevBtn) prevBtn.disabled = index === 0;
     if (nextBtn) nextBtn.disabled = index === slides.length - 1;
-    $$(".nav-links a").forEach(function (a) {
-      var target = null;
-      try { target = document.querySelector(a.getAttribute("href") || ""); }
-      catch (e) { /* invalid selector */ }
-      a.classList.toggle("is-current", isOn() && target === slides[index]);
+    var on = isOn();
+    var activeSlide = slides[index];
+    navLinks.forEach(function (item) {
+      item.el.classList.toggle("is-current", on && item.target === activeSlide);
     });
   }
 
@@ -197,10 +211,28 @@
       try { target = document.querySelector(href); }
       catch (err) { return; }
       var i = slides.indexOf(target);
-      if (href === "#top") i = 0;
+      var scrollInside = false;
+      if (href === "#top") {
+        i = 0;
+      } else if (i === -1 && target) {
+        // Anchor points inside a slide (e.g. #careMap inside #care): switch to that slide and scroll to it.
+        for (var s = 0; s < slides.length; s++) {
+          if (slides[s].contains(target)) {
+            i = s;
+            scrollInside = true;
+            break;
+          }
+        }
+      }
       if (i === -1) return;
       e.preventDefault();
       goTo(i);
+      if (scrollInside) {
+        window.setTimeout(function () {
+          try { target.scrollIntoView({ behavior: "smooth", block: "center" }); }
+          catch (err) { target.scrollIntoView(); }
+        }, i === index ? 20 : 380);
+      }
       if (window.history.replaceState) {
         window.history.replaceState(null, "", href === "#top" ? window.location.pathname : href);
       }
@@ -231,7 +263,10 @@
 
     window.addEventListener("resize", function () {
       setTop();
-      if (isOn()) goTo(index, false);
+      if (isOn()) {
+        goTo(index, false);
+        update(true);
+      }
     });
     document.addEventListener("loop:langchange", setTop);
   }
@@ -241,11 +276,12 @@
     toggle = $("#slideToggle");
     if (!track || !toggle) return;
     collect();
+    cacheNav();
     buildControls();
     bind();
     setTop();
     if (stored()) enable(true);
-    update();
+    update(true);
   }
 
   window.LoopSlides = {

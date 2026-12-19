@@ -828,6 +828,8 @@ window.LoopI18n = (function () {
   var SKIP_SELECTOR = "script, style, #narrCaption, #updatesList, textarea, [data-i18n], [data-i18n-html]";
 
   function applyStatic() {
+    // Fast-path: nothing to translate or restore when English is active.
+    if (lang !== "hi" && originals.size === 0) return;
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
       acceptNode: function (node) {
         if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;

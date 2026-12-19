@@ -95,7 +95,24 @@
     if (window.LoopI18n) window.LoopI18n.applyStatic();
   }
 
+  function bindMapLoader() {
+    var btn = document.getElementById("loadCareMapBtn");
+    var frame = document.getElementById("careMapFrame");
+    if (!btn || !frame) return;
+    btn.addEventListener("click", function () {
+      var src = frame.getAttribute("data-map-src");
+      if (!src) return;
+      var iframe = document.createElement("iframe");
+      iframe.title = "Map showing the hospital near Kothrud, Pune";
+      iframe.src = src;
+      iframe.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
+      frame.innerHTML = "";
+      frame.appendChild(iframe);
+    });
+  }
+
   function init() {
+    bindMapLoader();
     if (!document.getElementById("careMedicines")) return;
     var apiUrl = window.LOOP_API ? window.LOOP_API.url("/api/care-details") : "";
     if (!apiUrl) { render(FALLBACK, false); return; }
