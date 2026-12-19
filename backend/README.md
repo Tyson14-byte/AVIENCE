@@ -1,27 +1,8 @@
 # Backend
 
-This folder is for the server-side code (API, database, auth) built by the backend collaborator.
+The backend API lives in [`apps/api/`](../apps/api/) (FastAPI, see
+`apps/api/README.md` for setup/run/deploy). This folder is kept as a notes /
+drop zone and is not on the runtime path.
 
-## Adding the backend
-
-If the code lives on another machine or branch:
-
-```bash
-# from the repository root
-git pull
-# copy the backend files in, or merge the branch that contains them
-```
-
-If it is being pushed from this machine, place it in this folder and:
-
-```bash
-git add backend
-git commit -m "Add backend"
-git push
-```
-
-## Conventions
-
-- Keep secrets out of the repo: use `.env` (already gitignored) and document required variables in `backend/.env.example`.
-- Add a short `backend/README.md` section (or update this file) with setup and run instructions.
-- Update the root `README.md` structure section if the layout changes.
+Frozen contract: [`docs/api-contract.md`](../docs/api-contract.md).
+Implementation entrypoint: `apps/api/app/main.py`.

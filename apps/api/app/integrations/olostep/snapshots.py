@@ -31,6 +31,30 @@ SNAPSHOTS = [
                    "Open 08:00-22:00. Phone +91-20-6655-0102.",
     },
     {
+        "id": "svc_practo_kothrud",
+        "category": "clinic",
+        "name": "GP Clinic listing — Kothrud (Practo)",
+        "locality": "Kothrud, Pune",
+        "phone": "+91-20-4890-0103",
+        "address": "Paud Road, Kothrud, Pune (demo fixture)",
+        "hours": "Open 10:00-20:00",
+        "url": "https://www.practo.com/",
+        "excerpt": "GP clinic listing (demo snapshot): Kothrud, Pune. "
+                   "Open 10:00-20:00. Phone +91-20-4890-0103.",
+    },
+    {
+        "id": "svc_manipal_kothrud",
+        "category": "hospital",
+        "name": "Manipal Hospitals — nearest to Kothrud",
+        "locality": "Kothrud, Pune",
+        "phone": "+91-20-4890-0104",
+        "address": "Baner, Pune, near Kothrud (demo fixture)",
+        "hours": "Emergency open 24x7",
+        "url": "https://www.manipalhospitals.com/",
+        "excerpt": "Hospital listing (demo snapshot): emergency department open 24x7, "
+                   "serving Kothrud, Pune. Phone +91-20-4890-0104.",
+    },
+    {
         "id": "svc_physio_kothrud",
         "category": "physio",
         "name": "Kothrud Physio Clinic",

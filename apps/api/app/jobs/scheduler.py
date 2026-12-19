@@ -64,8 +64,10 @@ def monitor_check_job(db: Session) -> list[str]:
 def care_graph_refresh_job(db: Session) -> list[str]:
     from ..services import care_graph
 
-    care_graph.ensure_seed_snapshots(db)
-    return ["snapshots_ensured"]
+    created = care_graph.ensure_seed_snapshots(db)
+    # Only report work when something actually changed — otherwise
+    # run_all_jobs' quiescence check never fires and it loops 12x.
+    return ["snapshots_ensured"] if created else []
 
 
 def retry_job(db: Session) -> list[str]:

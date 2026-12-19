@@ -1,5 +1,5 @@
 /* ============================================================
-   Loop — demo engine + consent
+   Loop: demo engine and consent
    ============================================================ */
 (function () {
   "use strict";
@@ -82,8 +82,14 @@
       this.enabled = !this.enabled;
       this.save();
       this.sync();
-      if (!this.enabled) this.stopSpeech();
-      else this.step("tick");
+      if (!this.enabled) {
+        this.stopSpeech();
+        if (window.LoopSound && typeof window.LoopSound.stop === "function") {
+          window.LoopSound.stop();
+        }
+      } else {
+        this.step("tick");
+      }
     },
     speak: function (text) {
       if (!this.enabled || !text || !window.speechSynthesis) return;
@@ -105,9 +111,9 @@
     sync: function () {
       if (!els.soundBtn) return;
       els.soundBtn.setAttribute("aria-pressed", this.enabled ? "true" : "false");
-      els.soundBtn.setAttribute("aria-label", t(this.enabled ? "demo.soundOn" : "demo.soundOff"));
+      els.soundBtn.setAttribute("aria-label", this.enabled ? "Mute voice narration" : "Unmute voice narration");
       els.soundBtn.innerHTML = '<svg class="icon"><use href="#i-' +
-        (this.enabled ? "volume" : "mute") + '"/></svg>';
+        (this.enabled ? "sound-on" : "sound-off") + '"/></svg>';
     }
   };
 
@@ -192,11 +198,16 @@
     renderTasks(s);
     renderFeed(s, !!opts.animate);
     renderRole(s);
+    renderPresence();
+    if (window.LoopHealthTracker) {
+      window.LoopHealthTracker.setDay(STEPS[sim.mode][sim.current].day);
+    }
     updateControls();
-    if (opts.animate) {
+    if (opts.animate && !sound()) {
       stepSound(s);
       if (sim.playing) audio.speak(voiceLine(s));
     }
+    applyI18n();
   }
 
   function stepSound(s) {
@@ -231,9 +242,14 @@
         var cls = "scrub-dot";
         if (item.i === sim.current) cls += " active";
         else if (item.i < sim.current) cls += " done";
+        var stTitle = isHiApp()
+          ? ((D.TITLE_HINDI || {})[item.step.title] || item.step.title)
+          : item.step.title;
+        var stLabel = isHiApp()
+          ? "चरण " + (item.i + 1) + ": " + stTitle
+          : "Step " + (item.i + 1) + ": " + stTitle;
         return '<button class="' + cls + '" data-step="' + item.i + '" title="' +
-          esc(item.step.title) + '" aria-label="Step ' + (item.i + 1) + ": " +
-          esc(item.step.title) + '"><span></span></button>';
+          esc(stTitle) + '" aria-label="' + esc(stLabel) + '"><span></span></button>';
       }).join("");
       return '<div class="scrub-group"><span class="scrub-day">' + g.label +
         '</span><div class="scrub-dots">' + dots + "</div></div>";
@@ -247,6 +263,10 @@
         ? "Priya believes someone visited. Nobody has confirmed it."
         : "A message is not a task. Nobody owns the outcome.";
       if (s.overshare) note += " Health details are visible to all five members.";
+      var senders = {};
+      s.feed.forEach(function (f) {
+        if (f.actor !== "system") senders[f.actor] = true;
+      });
       var summary = s.summary
         ? '<p class="reason"><span class="reason-label">Outcome</span>' + esc(s.summary) + "</p>"
         : "";
@@ -258,6 +278,9 @@
           '<div class="fail-row"><span>Owner</span><strong>None</strong></div>' +
           '<div class="fail-row"><span>Deadline</span><strong>None</strong></div>' +
           '<div class="fail-row"><span>Confirmation</span><strong>None</strong></div>' +
+          '<div class="fail-row"><span>Messages in thread</span><strong>' + s.feed.length + "</strong></div>" +
+          '<div class="fail-row"><span>People who replied</span><strong>' + Object.keys(senders).length + " of 5</strong></div>" +
+          '<div class="fail-row"><span>Visits confirmed</span><strong>0</strong></div>' +
         "</div>" +
         '<p class="fail-note">' + esc(note) + "</p>" + summary;
       return;
@@ -300,15 +323,29 @@
   function renderSignals(s) {
     var dayLabels = ["M", "T", "W", "T", "F", "S", "S"];
     var dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    var todayIdx = STEPS[sim.mode][sim.current].day;
 
     var dots = dayLabels.map(function (label, i) {
       var cls = "day-dot";
       var note = "upcoming";
       if (i < s.missed) { cls += " missed"; note = "missed"; }
-      else if (i === 2 && s.missed >= 2) { cls += " today"; note = "today"; }
-      else if (i > 1) { cls += " future"; }
+      else if (i === todayIdx) { cls += " today"; note = "today"; }
+      else if (sim.mode === "chat" && i > s.missed) { cls += " future"; note = "unknown"; }
+      else if (i > todayIdx) { cls += " future"; }
+      else { note = "answered"; }
       return '<span class="' + cls + '" title="' + dayNames[i] + " · " + note + '">' + label + "</span>";
     }).join("");
+
+    var week = D.HEALTH_WEEK || [];
+    var todayHealth = week[todayIdx] || { medicine: "missed", exercise: "missed" };
+    function healthSignal(label, status) {
+      if (sim.mode === "chat") {
+        return '<div class="signal-row"><span>' + label + '</span><strong class="is-bad">Not tracked</strong></div>';
+      }
+      var ok = status === "taken";
+      return '<div class="signal-row"><span>' + label + '</span><strong class="' +
+        (ok ? "is-good" : "is-bad") + '">' + (ok ? "Done" : "Missed") + "</strong></div>";
+    }
 
     var confirmed = s.resolved ? "1 · clinic" : "0";
     var openTasks = s.tasks.filter(function (t) {
@@ -332,9 +369,12 @@
       '<div class="d-card-head"><h3>Signals</h3><span class="mono subtle">this week</span></div>' +
       '<div class="signal-block"><div class="signal-head"><span>Morning calls</span><span class="mono">Mon–Sun</span></div>' +
       '<div class="day-dots">' + dots + "</div></div>" +
-      '<div class="signal-row"><span>Last confirmed contact</span><strong>Sun 18:40</strong></div>' +
+      '<div class="signal-row"><span>Last confirmed contact</span><strong>' +
+      (s.resolved ? "Fri 16:05 · clinic" : "Previous Sun 18:40") + "</strong></div>" +
       '<div class="signal-row"><span>Confirmed visits</span><strong class="' + (s.resolved ? "is-good" : "is-bad") + '">' + confirmed + "</strong></div>" +
       '<div class="signal-row"><span>Open tasks</span><strong>' + openTasks + "</strong></div>" +
+      healthSignal("Medicine today", todayHealth.medicine) +
+      healthSignal("Exercise today", todayHealth.exercise) +
       assumed +
       '<div class="signal-foot">' + esc(foot) + "</div>";
   }
@@ -373,13 +413,18 @@
       '<svg class="icon"><use href="#i-plus"/></svg></button></div></div>';
 
     var body;
-    if (!tasks.length) {
-      var emptyTitle = sim.mode === "chat" ? "No task. No owner." : "No task yet.";
-      var emptyText = sim.mode === "chat"
-        ? "Everyone assumes someone else will go."
-        : "A missed call alone is a signal, not a task.";
+    if (!tasks.length && sim.mode === "chat") {
+      // Group chat never creates a task. Show the request itself as an
+      // unowned pseudo-task so the panel explains instead of looking empty.
+      body = '<div class="task-list"><div class="task"><div class="task-top">' +
+        '<span class="mono">GROUP REQUEST</span><span class="pill pill-dark-red">Unconfirmed</span></div>' +
+        "<h4>Check on them</h4>" +
+        '<div class="task-meta"><span>Owner · No one (5 people saw it)</span><span>Due · No deadline</span></div>' +
+        '<p class="task-note">Priya asked the group on Monday. Everyone assumed someone else would go. Nothing was ever confirmed.</p>' +
+        "</div></div>";
+    } else if (!tasks.length) {
       body = '<div class="empty-state"><svg class="icon"><use href="#i-users"/></svg>' +
-        "<p><strong>" + emptyTitle + "</strong>" + emptyText + "</p></div>";
+        "<p><strong>No task yet.</strong>A missed call alone is a signal, not a task.</p></div>";
     } else {
       body = '<div class="task-list">' + tasks.map(function (t, i) {
         var meta = statusMeta(t.status);
@@ -401,6 +446,7 @@
   }
 
   function renderFeed(s, animate) {
+    els.feed.classList.toggle("chat-mode", sim.mode === "chat");
     var items = s.feed.map(function (f, i) {
       var actor = D.ACTORS[f.actor] || { name: f.actor, initials: "?" };
       var cls = "feed-item";
@@ -408,10 +454,11 @@
       if (f.kind === "reason") cls += " tone-think";
       if (animate && i >= lastFeedCount) cls += " is-new";
       var think = f.kind === "reason" ? '<span class="think-tag">Loop reasoning</span>' : "";
+      var shownText = isHiApp() && D.FEED_HINDI ? (D.FEED_HINDI[f.text] || f.text) : f.text;
       return '<article class="' + cls + '"><time class="feed-time">' + esc(f.time) +
         '</time><div class="feed-main"><div class="feed-meta"><span class="feed-avatar">' +
         esc(actor.initials) + '</span><span class="feed-name">' + esc(actor.name) +
-        "</span></div>" + think + "<p>" + esc(f.text) + "</p></div></article>";
+        "</span></div>" + think + "<p>" + esc(shownText) + "</p></div></article>";
     }).join("");
 
     els.feed.innerHTML = items;
@@ -427,7 +474,7 @@
         value: s.missed === 0
           ? "No missed check-ins."
           : s.missed + " morning call" + (s.missed === 1 ? "" : "s") +
-            " missed this week. Last confirmed contact: Sunday 18:40."
+            " missed this week. Last confirmed contact: previous Sunday 18:40."
       },
       { id: "visits", label: "Visit status", value: s.visitLine },
       { id: "hours", label: "Visiting hours", value: D.FIELD_VALUES.hours },
@@ -435,6 +482,39 @@
       { id: "meds", label: "Medicines", value: D.FIELD_VALUES.meds },
       { id: "location", label: "Home & key", value: D.FIELD_VALUES.location }
     ];
+  }
+
+  var presenceActive = "daughter";
+
+  // Everyone connected to the older adult, in one row. In Loop mode clicking a
+  // person switches the role view; in group chat the same people are
+  // all in one thread and see everything.
+  function renderPresence() {
+    if (!els.presenceRow) return;
+    var people = [
+      { role: "rao", name: "Older adult", initials: "OA" },
+      { role: "daughter", name: "Priya", initials: "PR" },
+      { role: "neighbour", name: "Dev", initials: "DV" },
+      { role: "doctor", name: "Dr. Nair", initials: "DN" }
+    ];
+    if (sim.mode === "chat") {
+      people.push({ role: "friend", name: "Ravi", initials: "RV" });
+      people.push({ role: "group", name: "+1 family member", initials: "+1" });
+    }
+    var activeRole = sim.mode === "loop" ? sim.role : presenceActive;
+    els.presenceRow.innerHTML = people.map(function (p) {
+      var active = p.role === activeRole ? " active" : "";
+      return '<button type="button" class="presence-chip' + active +
+        '" data-presence-role="' + esc(p.role) + '" aria-pressed="' + (p.role === activeRole) + '">' +
+        '<span class="presence-avatar">' + esc(p.initials) + "</span>" +
+        '<span class="presence-main"><strong>' + esc(p.name) + "</strong>" +
+        '<span><span class="presence-dot" aria-hidden="true"></span>Connected</span></span></button>';
+    }).join("");
+    if (els.presenceNote) {
+      els.presenceNote.textContent = sim.mode === "chat"
+        ? "All 5 people are in the group chat and see the same thread."
+        : "Everyone is connected. Each person sees only what the older adult allows. Click a person to see their view.";
+    }
   }
 
   function renderRole(s) {
@@ -447,11 +527,13 @@
     if (sim.mode === "chat") {
       els.roleMode.textContent = "no filter";
       els.rolePanel.innerHTML = chatRoleHtml(s);
+      applyI18n();
       return;
     }
 
     els.roleMode.textContent = "consent-filtered";
     els.rolePanel.innerHTML = loopRoleHtml(s);
+    applyI18n();
   }
 
   function loopRoleHtml(s) {
@@ -459,7 +541,6 @@
     var info = D.ROLE_INFO[role];
     var fields = buildFields(s);
     var visible = 0;
-    var hidden = 0;
 
     var rows = fields.map(function (f) {
       var allowed = role === "rao" ? true : !!(consent[role] && consent[role][f.id]);
@@ -468,20 +549,19 @@
         return '<div class="role-field"><div class="role-field-label"><span>' + f.label +
           '</span><span>shared</span></div><div class="role-field-value">' + esc(f.value) + "</div></div>";
       }
-      hidden++;
       return '<div class="role-field hidden"><div class="role-field-label"><span>' + f.label +
         '</span><span>hidden</span></div><div class="role-field-value">' +
-        '<svg class="icon"><use href="#i-lock"/></svg>Hidden by Mr Rao</div></div>';
+        '<svg class="icon"><use href="#i-lock"/></svg>Hidden by the older adult</div></div>';
     }).join("");
 
     var banner = role === "rao"
       ? '<div class="role-banner good"><svg class="icon"><use href="#i-eye"/></svg>Full record · visible to you</div>'
-      : '<div class="role-banner good"><svg class="icon"><use href="#i-lock"/></svg>Filtered by Mr Rao’s consent</div>';
+      : '<div class="role-banner good"><svg class="icon"><use href="#i-lock"/></svg>Filtered by the older adult’s consent</div>';
 
     var count = role === "rao" ? "6 / 6" : visible + " / " + fields.length;
     var foot = role === "rao"
       ? 'You decide who else sees this. <a href="#privacy">Change permissions</a>.'
-      : 'Mr Rao controls this view. <a href="#privacy">Change permissions</a>.';
+      : 'The older adult controls this view. <a href="#privacy">Change permissions</a>.';
 
     return banner +
       '<div class="role-person"><span class="avatar lg">' + info.initials +
@@ -510,50 +590,207 @@
       '<div class="role-person"><span class="avatar lg">5</span><div><strong>Everyone in the group</strong>' +
       '<span>Same thread, same details</span></div><span class="role-count">all</span></div>' +
       '<div class="role-fields">' + rows + "</div>" +
-      '<p class="role-foot">Switching roles changes nothing here. In a group chat, everyone sees the thread — including health details.</p>';
+      '<p class="role-foot">Switching roles changes nothing here. In a group chat, everyone sees the thread, including health details.</p>';
   }
 
   function updateControls() {
     var steps = STEPS[sim.mode];
     var step = steps[sim.current];
-    els.stepCount.textContent = "Step " + (sim.current + 1) + " of " + steps.length;
-    els.stepTime.textContent = DAYS[step.day] + " " + step.time;
+    var HI_DAYS = ["सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि", "रवि"];
+    if (isHiApp()) {
+      els.stepCount.textContent = "चरण " + (sim.current + 1) + " / " + steps.length;
+      els.stepTime.textContent = HI_DAYS[step.day] + " " + step.time;
+    } else {
+      els.stepCount.textContent = "Step " + (sim.current + 1) + " of " + steps.length;
+      els.stepTime.textContent = DAYS[step.day] + " " + step.time;
+    }
     els.prevBtn.disabled = sim.current === 0;
     els.nextBtn.disabled = sim.current === steps.length - 1;
     els.playBtn.setAttribute("aria-pressed", sim.playing ? "true" : "false");
     els.playBtn.innerHTML = '<svg class="icon play-icon"><use href="#i-' +
       (sim.playing ? "pause" : "play") + '"/></svg><span>' +
-      t(sim.playing ? "demo.pause" : "demo.play") + "</span>";
+      (isHiApp() ? (sim.playing ? "रोकें" : "चलाएँ") : (sim.playing ? "Pause" : "Play")) + "</span>";
+    applyI18n();
   }
 
-  /* ---------- playback ---------- */
+  /* ---------- playback + narration ---------- */
 
-  function play() {
-    if (sim.playing) { pause(); return; }
-    audio.unlock();
+  function sound() {
+    return window.LoopSound || null;
+  }
+
+  function isHiApp() {
+    return !!(window.LoopI18n && window.LoopI18n.lang() === "hi");
+  }
+
+  function applyI18n() {
+    if (window.LoopI18n) window.LoopI18n.applyStatic();
+  }
+
+  function clearPlayExtras() {
+    var S = sound();
+    if (S && S.clearUpdates) S.clearUpdates();
+    var wrap = document.getElementById("phonePopups");
+    if (wrap) wrap.innerHTML = "";
+  }
+
+  // Simulated phone alert pop-ups: when there is no answer, Loop alerts
+  // land on the phones of the daughter, neighbour, friend and clinic.
+  function showPhonePopups(step) {
+    var map = D.STEP_NOTIFY || {};
+    var items = map[step.title] || [];
+    var wrap = document.getElementById("phonePopups");
+    if (!wrap || !items.length) return;
+    items.forEach(function (n, i) {
+      window.setTimeout(function () {
+        var actor = D.ACTORS[n.to] || { name: n.to, initials: "?" };
+        var card = document.createElement("div");
+        card.className = "phone-popup";
+        card.setAttribute("role", "status");
+        card.innerHTML =
+          '<span class="phone-popup-avatar">' + esc(actor.initials) + "</span>" +
+          '<div class="phone-popup-main"><div class="phone-popup-top"><strong>' +
+          esc(actor.name) + '</strong><span>Loop · now</span>' +
+          '<button type="button" class="phone-popup-close" aria-label="Dismiss notification">×</button></div>' +
+          "<p>" + esc(n.text) + "</p></div>";
+        wrap.appendChild(card);
+        while (wrap.children.length > 3) wrap.removeChild(wrap.firstChild);
+        requestAnimationFrame(function () { card.classList.add("show"); });
+        function dismiss() {
+          if (!card.parentNode) return;
+          card.classList.remove("show");
+          window.setTimeout(function () { card.remove(); }, 350);
+        }
+        card.querySelector(".phone-popup-close").addEventListener("click", dismiss);
+        window.setTimeout(dismiss, 8000);
+      }, 900 + i * 1000);
+    });
+  }
+
+  // Spoken lines for the current step: Loop narrates, the older adult
+  // leaves voicemails, Loop assigns each task aloud, and the people
+  // speak their own feed lines in their own voices (see js/sound.js).
+  // Ordering puts essential lines first; system summaries last.
+  function narrateCurrentStep() {
+    var S = sound();
     var steps = STEPS[sim.mode];
-    if (sim.current >= steps.length - 1) {
-      sim.current = 0;
-      render({ animate: false });
+    var step = steps[sim.current];
+    if (!S || !step) return 2600;
+
+    var prevMissed = sim.current > 0 ? (steps[sim.current - 1].missed || 0) : 0;
+    var DAYS_HI = ["सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि", "रवि"];
+    var titleHi = (D.TITLE_HINDI || {})[step.title] || step.title;
+    var head = [{
+      speaker: "loop",
+      text: DAYS[step.day] + " " + step.time + ". " + step.title + ".",
+      hi: DAYS_HI[step.day] + " " + step.time + ". " + titleHi + "।"
+    }];
+    var voicemail = [];
+    if (sim.mode === "loop" && step.missed >= 1 && prevMissed === 0) {
+      // The missed call left a voicemail from the older adult themself.
+      voicemail.push({
+        speaker: "rao", voicemail: true,
+        text: "Hello... it’s me. I missed your morning call. I am alright, just a little unsteady today. Please do not worry, I will call back.",
+        hi: "नमस्ते... मैं हूँ। आपकी सुबह की कॉल छूट गई। मैं ठीक हूँ, बस आज थोड़ा अस्थिर हूँ। चिंता न करें, मैं वापस कॉल करूँगा।"
+      });
     }
-    sim.playing = true;
-    updateControls();
-    audio.speak(voiceLine(buildState()));
-    sim.timer = window.setInterval(function () {
+    var TASK_HINDI = { "Home visit": "घर का दौरा", "Welfare check": "कल्याण जाँच", "Morning call": "सुबह की कॉल" };
+    var assigns = [];
+    (step.tasks || []).forEach(function (t) {
+      if (t.owner && t.id !== "call") {
+        assigns.push({
+          speaker: "loop",
+          text: "Task assigned: " + t.title + ", to " + t.owner +
+            (t.due ? ", due " + t.due : "") + ". Please reply yes or no.",
+          hi: "कार्य दिया गया: " + (TASK_HINDI[t.title] || t.title) + ", " + t.owner +
+            (t.due ? ", समय: " + t.due : "") + "। कृपया हाँ या नहीं में जवाब दें।"
+        });
+      }
+    });
+    var people = [];
+    var loops = [];
+    var systems = [];
+    (step.feed || []).forEach(function (f) {
+      var line = {
+        speaker: f.actor, text: f.text,
+        hi: (D.FEED_HINDI || {})[f.text] || f.text
+      };
+      if (f.actor === "loop") loops.push(line);
+      else if (f.actor === "system") systems.push(line);
+      else people.push(line);
+    });
+    var tail = [];
+    if (sim.mode === "loop" && step.resolved && !step.weekReview) {
+      tail.push({ speaker: "loop", text: "Loop closed.", hi: "लूप बंद हो गया।" });
+    }
+    if (sim.mode === "loop" && step.weekReview) {
+      tail.push({ speaker: "loop", text: "Loop closed.", hi: "लूप बंद हो गया।" });
+      tail.push({
+        speaker: "rao", voicemail: true,
+        text: "Thank you... the nurse came on Friday and the GP called on Saturday. I am alright now. Please tell Priya not to worry.",
+        hi: "धन्यवाद... शुक्रवार को नर्स आई थीं और शनिवार को GP ने कॉल किया था। मैं अब ठीक हूँ। कृपया प्रिया को बता दीजिए कि चिंता न करें।"
+      });
+    }
+
+    var delay = S.narrate(head.concat(voicemail, assigns, people, loops, tail, systems));
+    showPhonePopups(step);
+    return delay;
+  }
+
+  function scheduleNext(narrateMs) {
+    if (sim.timer) {
+      window.clearTimeout(sim.timer);
+      window.clearInterval(sim.timer);
+      sim.timer = null;
+    }
+    var wait = Math.max(2600, Math.min(12000, (narrateMs || 2600) + 500));
+    sim.timer = window.setTimeout(function () {
+      sim.timer = null;
+      if (!sim.playing) return;
       var list = STEPS[sim.mode];
       if (sim.current >= list.length - 1) { pause(); return; }
       sim.current++;
       render({ animate: true });
-    }, 2600);
+      scheduleNext(narrateCurrentStep());
+    }, wait);
+  }
+
+  function play() {
+    if (sim.playing) { pause(); return; }
+    var S = sound();
+    if (S) S.unlock();
+    else audio.unlock();
+    var steps = STEPS[sim.mode];
+    if (sim.current >= steps.length - 1) {
+      sim.current = 0;
+      lastFeedCount = 0;
+      render({ animate: false });
+    }
+    sim.playing = true;
+    updateControls();
+    if (S) {
+      scheduleNext(narrateCurrentStep());
+    } else {
+      audio.speak(voiceLine(buildState()));
+      sim.timer = window.setInterval(function () {
+        var list = STEPS[sim.mode];
+        if (sim.current >= list.length - 1) { pause(); return; }
+        sim.current++;
+        render({ animate: true });
+      }, 2600);
+    }
   }
 
   function pause() {
     sim.playing = false;
     audio.stopSpeech();
     if (sim.timer) {
+      window.clearTimeout(sim.timer);
       window.clearInterval(sim.timer);
       sim.timer = null;
     }
+    var S = sound();
+    if (S) S.stop();
     updateControls();
   }
 
@@ -563,6 +800,7 @@
     if (sim.current < steps.length - 1) {
       sim.current++;
       render({ animate: true });
+      narrateCurrentStep();
     }
   }
 
@@ -571,20 +809,26 @@
     if (sim.current > 0) {
       sim.current--;
       render({ animate: false });
+      var S = sound();
+      if (S) S.click();
     }
   }
 
   function restart() {
     pause();
+    clearPlayExtras();
     sim.current = 0;
     lastFeedCount = 0;
     render({ animate: false });
+    var S = sound();
+    if (S) S.click();
   }
 
   function setMode(mode) {
     if (!STEPS[mode]) return;
     pause();
     audio.stopSpeech();
+    clearPlayExtras();
     sim.mode = mode;
     sim.current = 0;
     lastFeedCount = 0;
@@ -620,6 +864,7 @@
 
     els.consentTable.innerHTML = head + body;
     updateConsentCount();
+    applyI18n();
   }
 
   function updateConsentCount() {
@@ -652,6 +897,8 @@
 
     updateConsentCount();
     renderRole(buildState());
+    var S = sound();
+    if (S) S.click();
   }
 
   /* ---------- init ---------- */
@@ -664,6 +911,8 @@
     els.tasksPanel = $("#tasksPanel");
     els.feed = $("#feed");
     els.roleTabs = $("#roleTabs");
+    els.presenceRow = $("#presenceRow");
+    els.presenceNote = $("#presenceNote");
     els.rolePanel = $("#rolePanel");
     els.roleMode = $("#roleMode");
     els.stepCount = $("#stepCount");
@@ -732,6 +981,8 @@
     $$(".mode-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
         setMode(btn.getAttribute("data-mode"));
+        var S = sound();
+        if (S) S.click();
       });
     });
 
@@ -741,13 +992,45 @@
       pause();
       sim.current = parseInt(btn.getAttribute("data-step"), 10);
       render({ animate: false });
+      narrateCurrentStep();
     });
 
     els.roleTabs.addEventListener("click", function (e) {
       var btn = e.target.closest("button[data-role]");
       if (!btn) return;
       sim.role = btn.getAttribute("data-role");
+      presenceActive = sim.role;
       renderRole(buildState());
+      renderPresence();
+      var S = sound();
+      if (S) S.click();
+    });
+
+    if (els.presenceRow) {
+      els.presenceRow.addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-presence-role]");
+        if (!btn) return;
+        var role = btn.getAttribute("data-presence-role");
+        presenceActive = role;
+        if (sim.mode === "loop" && D.ROLE_INFO[role]) {
+          sim.role = role;
+          renderRole(buildState());
+        }
+        renderPresence();
+        var S = sound();
+        if (S) S.click();
+      });
+    }
+
+    // Soft click on any other button (transport/scrub/mode/care/sound
+    // buttons play their own sounds and are excluded).
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest) return;
+      if (e.target.closest("#playBtn, #nextBtn, #prevBtn, #restartBtn, #soundBtn, [data-step], .mode-btn, [data-care-category], .deck-arrow")) return;
+      if (e.target.closest("button")) {
+        var S = sound();
+        if (S) S.click();
+      }
     });
 
     els.roleTabs.addEventListener("keydown", function (e) {
@@ -771,7 +1054,12 @@
         setMode("loop");
         var demo = document.getElementById("demo");
         var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (demo) demo.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+        if (window.LoopDeck) {
+          // Slide horizontally to the demo slide, then play (with voices).
+          window.LoopDeck.goTo("demo");
+        } else if (demo) {
+          demo.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+        }
         window.setTimeout(play, reduced ? 80 : 700);
       });
     });
@@ -810,6 +1098,12 @@
     audio.sync();
     renderConsent();
     bind();
+    if (window.LoopI18n) {
+      window.LoopI18n.onChange(function () {
+        renderConsent();
+        render({ animate: false });
+      });
+    }
     render({ animate: false });
     initReveal();
     els.header.classList.toggle("scrolled", window.scrollY > 14);

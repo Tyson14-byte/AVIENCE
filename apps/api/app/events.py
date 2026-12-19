@@ -7,24 +7,37 @@ from collections import defaultdict
 
 class Hub:
     def __init__(self):
-        self._subs: dict[str, list] = defaultdict(list)  # circle_id -> queues
+        # circle_id -> list of (queue, loop-it-was-created-on)
+        self._subs: dict[str, list] = defaultdict(list)
 
     def subscribe(self, circle_id: str):
         q: asyncio.Queue = asyncio.Queue()
-        self._subs[circle_id].append(q)
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:  # pragma: no cover - subscribe from sync code
+            loop = asyncio.new_event_loop()
+        self._subs[circle_id].append((q, loop))
         return q
 
     def unsubscribe(self, circle_id: str, q: asyncio.Queue) -> None:
         try:
-            self._subs[circle_id].remove(q)
-        except ValueError:
+            self._subs[circle_id] = [
+                (qq, loop) for (qq, loop) in self._subs[circle_id] if qq is not q
+            ]
+        except KeyError:
             pass
 
     def publish(self, circle_id: str, event: dict) -> None:
-        for q in list(self._subs.get(circle_id, [])):
+        # Publishes usually come from sync FastAPI endpoints (threadpool
+        # threads), so hand off to each subscriber's event loop instead of
+        # touching asyncio.Queue from the wrong thread.
+        for q, loop in list(self._subs.get(circle_id, [])):
             try:
-                q.put_nowait(event)
-            except asyncio.QueueFull:
+                if loop.is_running():
+                    loop.call_soon_threadsafe(q.put_nowait, event)
+                else:
+                    q.put_nowait(event)
+            except (asyncio.QueueFull, RuntimeError):
                 pass
 
 

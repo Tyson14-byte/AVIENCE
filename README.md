@@ -7,17 +7,35 @@ escalation ladder, audit chain, and an Olostep-powered verified care graph.
 
 ```
 AVIENCE/
-├── frontend/            # everything the browser runs
-│   ├── loop/            # Loop care-coordination site (HTML/CSS/JS, no build step)
-│   └── README.md        # how to add/run frontend apps
-├── apps/api/            # backend API (Python)
+├── frontend/loop/       # Loop care-coordination site (HTML/CSS/JS, no build step)
+├── apps/api/            # FastAPI backend (app/main.py implements docs/api-contract.md)
 ├── backend/             # backend notes / drop zone
 ├── docs/                # frozen API contract, state machines, seed scenario
-├── keys/                # local keys (never commit secrets)
+├── keys/                # audit public key for the demo signing key (never commit secrets)
+├── render.yaml          # one-click Render deploy (API + frontend, single process)
+├── vercel.json          # Vercel deploy of the static frontend
+├── Dockerfile           # generic container deploy
 └── README.md
 ```
 
-## Run the frontend locally
+## Run everything (recommended)
+
+```bash
+cd apps/api
+pip install -r requirements.txt
+uvicorn app.main:app --host 127.0.0.1 --port 8000
+# Frontend: http://127.0.0.1:8000/     API health: http://127.0.0.1:8000/api/health
+# API docs: http://127.0.0.1:8000/docs
+```
+
+The API auto-seeds the frozen demo scenario on first start (5 members, 4
+commitments, simulated clock `2026-12-19T08:00+05:30`). Auth: send
+`X-Member-Id: m_rao` (or `POST /api/session/switch` for a cookie).
+
+Verify the contract end-to-end: `python3 apps/api/scripts/smoke_test.py`
+(57 checks; needs the server above running).
+
+## Frontend only
 
 ```bash
 cd frontend/loop
@@ -27,9 +45,17 @@ python3 -m http.server 8765 --bind 127.0.0.1
 
 Or just open `frontend/loop/index.html` in a browser.
 
-## Backend
+## Deploy
 
-The API lives in `apps/api/`. See `docs/api-contract.md` for the frozen contract and `backend/README.md` for notes.
+- **Full app (recommended):** Render blueprint (`render.yaml`) — one web
+  service runs the API and serves the frontend. Or the repo-root `Dockerfile`.
+- **Frontend only:** Vercel (`vercel.json` deploys `frontend/loop`), or GitHub
+  Pages from the `gh-pages` branch (repo Settings → Pages → Deploy from a
+  branch → `gh-pages`). To refresh it: copy `frontend/loop/*` to the root of
+  the `gh-pages` branch and push.
+
+Backend details, env vars and verification scripts: see `apps/api/README.md`.
+Contract: `docs/api-contract.md`. Seed scenario: `docs/seed.md`.
 
 ```bash
 cd apps/api

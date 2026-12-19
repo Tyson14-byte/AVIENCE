@@ -12,6 +12,12 @@ from . import demo_clock
 
 SCOPES = ("health", "schedule", "contact", "billing")
 
+# Fields every circle member may always see (ids/state/ownership — no PHI,
+# no schedule detail). Completion bookkeeping is safe for all members.
+BASE_FIELDS = {"id", "title", "category", "state", "owner_id", "backup_id",
+               "urgent", "circle_id", "completed_by", "completed_at", "late",
+               "created_by"}
+
 # Fields each scope unlocks in filtered views (mirrors docs/state-machines.md).
 SCOPE_FIELDS = {
     "health": ["health_notes", "category_detail"],
@@ -62,8 +68,7 @@ def require(db: Session, member: Member, scope: str, grantor_id: str | None = No
 def filter_fields(db: Session, member: Member, resource: dict,
                   grantor_id: str | None = None) -> dict:
     """Return a copy of resource with only the fields member's scopes unlock."""
-    allowed = {"id", "title", "category", "state", "owner_id", "backup_id",
-               "urgent", "circle_id"}
+    allowed = set(BASE_FIELDS)
     for scope in SCOPES:
         if check(db, member, scope, grantor_id=grantor_id):
             allowed.update(SCOPE_FIELDS[scope])
@@ -71,7 +76,9 @@ def filter_fields(db: Session, member: Member, resource: dict,
 
 
 def grant(db: Session, grantor: Member, grantee_id: str, scope: str,
-          expires_at: str | None = None) -> Consent:
+          expires_at: str | None = None, row_id: str | None = None) -> Consent:
+    if grantor.role != "elder":
+        raise forbidden("Only the elder (grantor) may grant consent")
     if scope not in SCOPES:
         raise validation(f"Unknown scope {scope}")
     grantee = db.get(Member, grantee_id)
@@ -86,7 +93,7 @@ def grant(db: Session, grantor: Member, grantee_id: str, scope: str,
         old.status = "revoked"
         old.revoked_at = demo_clock.now(db)
     row = Consent(
-        id=new_id("con"), circle_id=grantor.circle_id, grantor_id=grantor.id,
+        id=row_id or new_id("con"), circle_id=grantor.circle_id, grantor_id=grantor.id,
         grantee_id=grantee_id, scope=scope, status="granted",
         granted_at=demo_clock.now(db), expires_at=expires_at)
     db.add(row)
@@ -122,7 +129,7 @@ def revoke(db: Session, actor: Member, consent_id: str) -> Consent:
 
 def visibility(db: Session, member: Member) -> dict:
     scopes = {s: check(db, member, s) for s in SCOPES}
-    fields = ["id", "title", "category", "state", "owner_id", "backup_id", "urgent", "circle_id"]
+    fields = sorted(BASE_FIELDS)
     for s, ok in scopes.items():
         if ok:
             fields += SCOPE_FIELDS[s]

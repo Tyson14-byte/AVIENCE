@@ -122,8 +122,11 @@ def _persist(db: Session, fields: dict, *, category: str, locality: str, url: st
     return existing
 
 
-def ensure_seed_snapshots(db: Session) -> None:
-    """Persist fallback snapshots once (called from seed/reset + discover fallback)."""
+def ensure_seed_snapshots(db: Session) -> int:
+    """Persist fallback snapshots once (called from seed/reset + discover fallback).
+
+    Returns how many services were newly created."""
+    created = 0
     for snap in SNAPSHOTS:
         if db.get(Service, snap["id"]) is None:
             fields = {"name": snap["name"], "phone": snap["phone"],
@@ -140,7 +143,9 @@ def ensure_seed_snapshots(db: Session) -> None:
                                  fetched_at=demo_clock.now(db)))
             olocache.save_snapshot(db, svc.id, snap["url"], snap["excerpt"],
                                    snap["excerpt"], demo_clock.now(db))
+            created += 1
     db.flush()
+    return created
 
 
 def discover(db: Session, category: str, locality: str) -> dict:
@@ -232,7 +237,7 @@ def scrape_url(db: Session, url: str) -> dict:
 def batch(db: Session, urls: list[str]) -> dict:
     out = []
     for u in urls:
-        pii_guard.assert_no_pii(u) if False else pii_guard.assert_no_pii_in_url(u)
+        pii_guard.assert_no_pii_in_url(u)
         out.append(scrape_url(db, u))
     _log_call(db, "batch", ",".join(urls), fallback=not Client().live,
               units=len(urls), detail="sequential_scrapes")
@@ -243,9 +248,13 @@ def create_monitor(db: Session, *, service_id: str | None = None, url: str | Non
                    actor_id: str = "m_coord") -> Monitor:
     svc = None
     if service_id:
-        svc = db.get(Service, service_id) or _404("Service")
-        url = url or (db.scalars(select(ServiceSource).where(
-            ServiceSource.service_id == service_id)).first() or _404("Service source")).url
+        svc = _get_or_404(db, Service, service_id, "Service")
+        if not url:
+            src = db.scalars(select(ServiceSource).where(
+                ServiceSource.service_id == service_id)).first()
+            if src is None:
+                raise not_found("Service source")
+            url = src.url
     if not url:
         from ..errors import validation
 
@@ -279,14 +288,15 @@ def create_monitor(db: Session, *, service_id: str | None = None, url: str | Non
     return mon
 
 
-def _404(what):
-    from ..errors import not_found
-
-    return not_found(what)
+def _get_or_404(db: Session, model, pk, what: str):
+    obj = db.get(model, pk)
+    if obj is None:
+        raise not_found(what)
+    return obj
 
 
 def monitor_status(db: Session, monitor_id: str) -> dict:
-    mon = db.get(Monitor, monitor_id) or _404("Monitor")
+    mon = _get_or_404(db, Monitor, monitor_id, "Monitor")
     extra = {}
     if mon.provider_monitor_id and Client().live:
         try:
@@ -339,7 +349,7 @@ def _apply_change(db: Session, mon: Monitor, new_hash: str, summary: str) -> Cha
 
 
 def manual_check(db: Session, monitor_id: str) -> dict:
-    mon = db.get(Monitor, monitor_id) or _404("Monitor")
+    mon = _get_or_404(db, Monitor, monitor_id, "Monitor")
     scraped = scrape_url(db, mon.url)
     changed = bool(mon.last_content_hash and mon.last_content_hash != scraped["content_hash"])
     ev = None
@@ -406,7 +416,7 @@ def list_services(db: Session, category: str | None = None, locality: str | None
 
 
 def get_service(db: Session, service_id: str) -> dict:
-    s = db.get(Service, service_id) or _404("Service")
+    s = _get_or_404(db, Service, service_id, "Service")
     facts = db.scalars(select(ExternalFact).where(
         ExternalFact.service_id == s.id)).all()
     view = _service_view(db, s)

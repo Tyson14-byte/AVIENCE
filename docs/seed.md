@@ -42,7 +42,11 @@ Partners: `p_medplus` (MedPlus, pharmacy, verified, not sponsored),
 `p_physio` (Kothrud Physiotherapy, verified=false → `incomplete` until fields completed via monitor beat).
 
 Services (seeded snapshots labelled `fallback:true` until a live Olostep key verifies them):
-Apollo Pharmacy Kothrud (pharmacy), MedPlus Kothrud (pharmacy), Kothrud Physio Clinic (physio, incomplete).
+Apollo Pharmacy Kothrud (pharmacy), MedPlus Kothrud (pharmacy), Kothrud Physio Clinic (physio, incomplete),
+GP Clinic listing Kothrud (clinic), Manipal Hospitals nearest to Kothrud (hospital, emergency 24x7).
+
+Health tracker (seeded for the elder, `m_iyer`): morning medicine taken, lunch medicine scheduled,
+morning walk taken, physio exercises scheduled.
 
 ## Scenario beats (eval drives these)
 

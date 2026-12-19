@@ -71,6 +71,10 @@ def acknowledge(db: Session, actor: Member, concern_id: str) -> Concern:
         from ..errors import forbidden
 
         raise forbidden("Only a coordinator may acknowledge concerns")
+    if c.status not in ("open", "routed"):
+        from ..errors import invalid_transition
+
+        raise invalid_transition(f"Cannot acknowledge a concern in state {c.status}")
     c.status = "acknowledged"
     db.flush()
     append_entry(db, circle_id=c.circle_id, actor_id=actor.id, action="concern.acknowledged",
@@ -85,6 +89,10 @@ def close(db: Session, actor: Member, concern_id: str) -> Concern:
         from ..errors import forbidden
 
         raise forbidden("Only a coordinator may close concerns")
+    if c.status == "closed":
+        from ..errors import invalid_transition
+
+        raise invalid_transition("Concern is already closed")
     c.status = "closed"
     db.flush()
     append_entry(db, circle_id=c.circle_id, actor_id=actor.id, action="concern.closed",

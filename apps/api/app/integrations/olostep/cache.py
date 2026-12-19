@@ -9,7 +9,7 @@ import os
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..db.models import ExternalFact
+from ...db.models import ExternalFact
 
 SNAPSHOT_DIR = os.environ.get("SAATH_SNAPSHOT_DIR", "./data/snapshots")
 

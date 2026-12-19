@@ -9,25 +9,25 @@ A designed website and interactive concept for an AI care-coordination agent tha
 No build step. Open `index.html` directly, or serve the folder:
 
 ```bash
-cd /Users/vivek/loop-care
+cd frontend/loop        # from the repository root
 python3 -m http.server 8765 --bind 127.0.0.1
-# → http://127.0.0.1:8765/
+# then open the local address printed by the server
 ```
 
-Google Fonts (Fraunces, Inter, IBM Plex Mono) load from the network; offline, the page falls back to system serif/sans/mono stacks.
+Google Fonts (Fraunces and Inter) load from the network; offline, the page falls back to system serif/sans stacks. Monospace is a system stack.
 
 ## What's on the page
 
 | # | Section | What it does |
 |---|---------|--------------|
-| — | Hero | Mr Rao's week at a glance, with a chat mock that shows the problem — and the badge "Promises are not proof." |
+| — | Hero | One-line description, one button (Watch the demo), Mr Rao's week at a glance with the badge "Promises are not proof.", and a short "what we built" strip. |
 | 01 | The problem | Three partial views, one blind spot; the false-assumption panel; group-chat vs. Loop comparison table. |
-| 02 | The loop | Notice → Assign → Commit → Verify → Escalate. |
-| 03 | Live walkthrough | The interactive demo: one week, two systems. |
+| 02 | How it works / The loop | Notice → Assign → Commit → Verify → Escalate (and Notice → Ask → Confirm → Follow up summary). |
+| 03 | Live demo / walkthrough | The interactive demo: one week, two systems, voiced playback, health tracker, care finder. |
 | 04 | Care shop | Medicines, devices and care kits; a one-panel consult; Olostep availability receipts. |
-| 05 | Privacy | Interactive consent matrix; Mr Rao alone controls access. |
+| 05 | Privacy & safety | Interactive consent matrix; Mr Rao alone controls access; what Loop will not do. |
 | 06 | Escalation | The L0–L5 ladder with time thresholds and disclosure limits. |
-| 07 | Care | Mr Rao’s record: doctor, prescription, next review, location, reminders, practical help, clinic consult and Olostep availability. |
+| 07 | Care | Current medicines, prescription, current doctor (tap-to-call), hospital with map, find-nearby-care search, clinic consult, and Olostep availability. |
 | 08 | Guardrails | Six hard rules the agent cannot cross. |
 
 ## The demo
@@ -38,6 +38,10 @@ A self-contained state machine (`js/app.js`) driven by scenario data (`js/data.j
 - **Group chat** — 8 steps. The same incident in a thread: "someone should go", seen by five, no owner, no deadline. By Wednesday Priya assumes a visit happened (it didn't) and Mr Rao's health note is visible to the whole group. Unresolved after 48 hours.
 
 Controls: play/pause, step forward/back, restart, timeline scrubber, and **mode switch**. The role tabs show exactly what each person sees at the current step.
+
+**Playback is voiced:** pressing Play narrates each step aloud (browser speech synthesis) with a different voice per person — Loop assigns every task out loud ("Task assigned: Visit Mr Rao, to Dev · neighbour, due Tue 18:00. Please reply yes or no."), Mr Rao's missed call arrives as a **voicemail** (beep + his slower, lower voice), and he leaves a thank-you voicemail when the loop closes. Soft UI tones (clicks, step ticks, escalation alert, resolution chime) play underneath; the speaker button in the toolbar mutes/unmutes (remembered per browser), and a caption bar always shows who is speaking, even when muted.
+
+**Horizontal slide deck:** the top nav (Problem / The loop / Demo / Privacy / Escalation / Design) slides between full-page slides sideways instead of scrolling vertically — also via the floating ‹ › controls (bottom-right, with a slide counter), ←/→ arrow keys, and swipes on touch screens. The URL hash stays in sync (`#demo` deep-links straight to the demo slide, Back/Forward work), and "Run the demo" slides over then starts playback with voices.
 
 ### Consent matrix
 
@@ -72,7 +76,7 @@ The header's slide button turns the whole page into a horizontal deck: every top
 ## Files
 
 ```
-loop-care/
+frontend/loop/
 ├── index.html            page markup + inline SVG icon sprite
 ├── assets/               editorial product illustrations (SVG)
 ├── styles/
@@ -80,13 +84,19 @@ loop-care/
 │   ├── sections.css      problem, loop, privacy, escalation, guardrails, architecture, footer
 │   ├── shop.css          care shop, product cards, consult drawer, Olostep receipts, care dashboard, guide
 │   ├── slides.css        slide-view toggle, horizontal deck, slide controls
-│   ├── demo.css          dark control-room demo UI
-│   └── responsive.css    breakpoints down to small phones
+│   ├── demo.css          dark control-room demo UI, captions, care finder
+│   ├── responsive.css    breakpoints down to small phones
+│   └── deck.css          horizontal slide deck (applied by js/deck.js)
 ├── js/
 │   ├── i18n.js           EN/हिंदी/मराठी dictionary + applier
 │   ├── data.js           scenario timelines, people, fields, consent defaults
 │   ├── shop-data.js      medicine/device catalog with labelled snapshots
-│   ├── app.js            demo engine, playback, consent filtering, role views, reveal observer, Web Audio cues + voice
+│   ├── app.js            demo engine, playback + narration script, consent filtering, role views, reveal observer
+│   ├── sound.js          per-person spoken voices, voicemail beeps, UI tones, captions
+│   ├── deck.js           horizontal slide navigation for the top nav
+│   ├── care.js           "Find care near Mr Rao" — Olostep via the API when connected,
+│   │                     labelled demo snapshots on the static page
+│   ├── health-tracker.js medicine + exercise tracker (API-backed, demo fallback)
 │   ├── shop.js           product grid, consult bag, API checks, toasts
 │   ├── guide.js          on-site helper chatbot (local knowledge base)
 │   └── slides.js         slide-view controller (horizontal deck, snap, keyboard, counter)
