@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Stack of ORS sachets on warm paper">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f0e6"/><stop offset="1" stop-color="#eae0cf"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".38" r=".6"><stop offset="0" stop-color="#fffaf1"/><stop offset="1" stop-color="#fffaf1" stop-opacity="0"/></radialGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="16"/></filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="400" cy="280" r="250" fill="url(#glow)"/>
+  <ellipse cx="400" cy="466" rx="180" ry="26" fill="#4b4f3f" opacity=".14" filter="url(#soft)"/>
+  <g transform="translate(275 235) rotate(-6 120 130)">
+    <rect x="0" y="0" width="250" height="200" rx="14" fill="#f4ecdc" stroke="#e0d4bf" stroke-width="2"/>
+    <rect x="0" y="0" width="250" height="54" rx="14" fill="#cf8f6d"/>
+    <rect x="24" y="76" width="120" height="9" rx="4.5" fill="#cbbfa9"/>
+    <rect x="24" y="96" width="90" height="7" rx="3.5" fill="#d8cdb9"/>
+    <rect x="24" y="118" width="170" height="7" rx="3.5" fill="#d8cdb9"/>
+    <rect x="24" y="140" width="140" height="7" rx="3.5" fill="#d8cdb9"/>
+    <circle cx="196" cy="158" r="22" fill="#a9b5a0"/>
+  </g>
+  <g transform="translate(315 270) rotate(6 120 120)">
+    <rect x="0" y="0" width="230" height="180" rx="14" fill="#f8f1e3" stroke="#e0d4bf" stroke-width="2"/>
+    <rect x="0" y="0" width="230" height="48" rx="14" fill="#a9b5a0"/>
+    <rect x="22" y="70" width="110" height="8" rx="4" fill="#cbbfa9"/>
+    <rect x="22" y="88" width="80" height="7" rx="3.5" fill="#d8cdb9"/>
+    <rect x="22" y="108" width="150" height="7" rx="3.5" fill="#d8cdb9"/>
+    <circle cx="180" cy="142" r="20" fill="#cf8f6d"/>
+  </g>
+</svg>

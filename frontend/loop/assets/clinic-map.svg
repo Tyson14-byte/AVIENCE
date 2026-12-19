@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" role="img" aria-label="Stylised map of Kothrud with Dr. Nair's clinic pinned">
+  <defs>
+    <linearGradient id="mapbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f3ede1"/>
+      <stop offset="1" stop-color="#e9e0cf"/>
+    </linearGradient>
+    <filter id="pinShadow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+  </defs>
+
+  <rect width="1000" height="640" fill="url(#mapbg)"/>
+
+  <!-- city blocks -->
+  <g fill="#e2d8c5">
+    <rect x="40" y="40" width="200" height="130" rx="18"/>
+    <rect x="290" y="30" width="150" height="110" rx="16"/>
+    <rect x="520" y="48" width="220" height="120" rx="18"/>
+    <rect x="820" y="30" width="140" height="150" rx="16"/>
+    <rect x="50" y="230" width="160" height="150" rx="16"/>
+    <rect x="280" y="210" width="180" height="120" rx="16"/>
+    <rect x="560" y="230" width="170" height="140" rx="16"/>
+    <rect x="820" y="240" width="150" height="120" rx="16"/>
+    <rect x="60" y="450" width="190" height="140" rx="18"/>
+    <rect x="320" y="440" width="160" height="150" rx="16"/>
+    <rect x="580" y="430" width="190" height="150" rx="18"/>
+    <rect x="840" y="430" width="130" height="160" rx="16"/>
+  </g>
+
+  <!-- park + pond -->
+  <path d="M300 380c50-24 110-10 128 30 16 36-12 78-60 86-54 8-100-22-100-62 0-22 12-42 32-54z" fill="#cdd7c0"/>
+  <ellipse cx="712" cy="118" rx="54" ry="30" fill="#c8d5d4"/>
+
+  <!-- roads -->
+  <g stroke="#f8f3e9" stroke-linecap="round" fill="none">
+    <path d="M0 196h1000" stroke-width="30"/>
+    <path d="M0 404h1000" stroke-width="24"/>
+    <path d="M258 0v640" stroke-width="24"/>
+    <path d="M738 0v640" stroke-width="24"/>
+    <path d="M0 560h1000" stroke-width="18"/>
+    <path d="M490 190v220" stroke-width="14"/>
+    <path d="M490 404l250 160" stroke-width="12"/>
+  </g>
+  <g stroke="#ddd2be" stroke-width="1.5" stroke-dasharray="8 10" fill="none">
+    <path d="M0 196h1000"/>
+    <path d="M0 404h1000"/>
+    <path d="M258 0v640"/>
+    <path d="M738 0v640"/>
+  </g>
+
+  <!-- blocks on top of roads edges -->
+  <g fill="#d9cdb8" opacity=".7">
+    <circle cx="258" cy="196" r="7"/>
+    <circle cx="738" cy="196" r="7"/>
+    <circle cx="258" cy="404" r="7"/>
+    <circle cx="738" cy="404" r="7"/>
+  </g>
+
+  <!-- clinic pin -->
+  <ellipse cx="500" cy="352" rx="46" ry="13" fill="#3f4a3a" opacity=".22" filter="url(#pinShadow)"/>
+  <circle cx="500" cy="288" r="58" fill="#0d5c4f" opacity=".1"/>
+  <circle cx="500" cy="288" r="40" fill="#0d5c4f" opacity=".16"/>
+  <path d="M500 208c-33 0-60 27-60 60 0 45 60 96 60 96s60-51 60-96c0-33-27-60-60-60z" fill="#0d5c4f"/>
+  <circle cx="500" cy="268" r="21" fill="#f3ede1"/>
+  <path d="M492 268h16M500 260v16" stroke="#0d5c4f" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- compass -->
+  <g transform="translate(930 580)" fill="#5f6d67">
+    <circle r="22" fill="#f8f3e9" stroke="#d8cdb8" stroke-width="1.5"/>
+    <path d="M0-13l5 17-5-4-5 4z" fill="#0d5c4f"/>
+    <text y="14" text-anchor="middle" font-family="monospace" font-size="8" fill="#5f6d67">N</text>
+  </g>
+</svg>

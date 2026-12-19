@@ -2,7 +2,7 @@
 
 Run from apps/api/:  uvicorn app.main:app --host 127.0.0.1 --port 8000
 The bundled frontend (frontend/loop) is served at / when present, so a
-single process is a complete deploy.
+single process is a complete deploy. Care-shop endpoints are mounted at /api/shop/*.
 """
 from __future__ import annotations
 
@@ -28,14 +28,15 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from . import seed as seed_mod
 from .audit import append_entry, verify_chain
 from .config import get_settings
-from .db.engine import SessionLocal
-from .db.models import (AuditEntry, Circle, Commitment, CommitmentEvent,
+from .db.engine import SessionLocal, engine
+from .db.models import (AuditEntry, Base, Circle, Commitment, CommitmentEvent,
                         Concern, Consent, ContactMessage, HealthLog, Member,
                         Message, Monitor, OlostepCall, Partner, PartnerClick,
                         ServiceRequest)
 from .errors import (ApiError, forbidden, forbidden_scope, invalid_transition,
                      not_found, validation)
 from .events import hub
+from .routes import shop
 from .services import care_graph, commitment as commitment_svc
 from .services import concerns as concerns_svc
 from .services import consent as consent_svc
@@ -52,6 +53,7 @@ settings = get_settings()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     seed_mod.ensure_seeded()
+    Base.metadata.create_all(bind=engine)
     scheduler = None
     if settings.scheduler_enabled:
         from .jobs.scheduler import start_scheduler
@@ -269,7 +271,22 @@ def health(db: Session = Depends(get_session)):
         clock = demo_clock.now(db)
     except Exception:
         clock = demo_clock.SEED_NOW
-    return {"status": "ok", "clock": clock, "demo_mode": settings.demo_mode}
+    olostep_live = False
+    try:
+        from .integrations.olostep.client import Client
+
+        olostep_live = bool(Client().live)
+    except Exception:
+        pass
+    return {
+        "status": "ok",
+        "ok": True,
+        "service": "avience-loop-api",
+        "clock": clock,
+        "demo_mode": settings.demo_mode,
+        "olostep_live": olostep_live,
+        "shop": True,
+    }
 
 
 @app.get("/api")
@@ -1013,8 +1030,10 @@ async def websocket_endpoint(ws: WebSocket):
 
 
 # --------------------------------------------------------------------------
-# frontend (single-process deploy: API + bundled Loop site)
+# routers & frontend (single-process deploy: API + bundled Loop site)
 # --------------------------------------------------------------------------
+
+app.include_router(shop.router)
 
 _FRONTEND_DIR = Path(__file__).resolve().parents[3] / "frontend" / "loop"
 if _FRONTEND_DIR.is_dir():

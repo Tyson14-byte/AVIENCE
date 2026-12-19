@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Amber medicine bottle on warm paper">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f0e6"/><stop offset="1" stop-color="#eae0cf"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".38" r=".6"><stop offset="0" stop-color="#fffaf1"/><stop offset="1" stop-color="#fffaf1" stop-opacity="0"/></radialGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="16"/></filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="400" cy="280" r="250" fill="url(#glow)"/>
+  <ellipse cx="400" cy="470" rx="170" ry="28" fill="#4b4f3f" opacity=".15" filter="url(#soft)"/>
+  <g transform="translate(300 160)">
+    <rect x="34" y="58" width="132" height="250" rx="34" fill="#b98a54"/>
+    <rect x="34" y="58" width="58" height="250" rx="29" fill="#cfa269" opacity=".85"/>
+    <rect x="52" y="22" width="96" height="46" rx="13" fill="#7f6146"/>
+    <rect x="52" y="10" width="96" height="24" rx="12" fill="#8f6f51"/>
+    <rect x="52" y="126" width="96" height="120" rx="12" fill="#f2ead9"/>
+    <rect x="66" y="146" width="68" height="8" rx="4" fill="#c9bda6"/>
+    <rect x="66" y="166" width="50" height="7" rx="3.5" fill="#d6cbb5"/>
+    <rect x="66" y="184" width="60" height="7" rx="3.5" fill="#d6cbb5"/>
+    <rect x="66" y="208" width="34" height="7" rx="3.5" fill="#d6cbb5"/>
+    <rect x="46" y="78" width="12" height="200" rx="6" fill="#ffffff" opacity=".22"/>
+  </g>
+  <g fill="#e4d7bd">
+    <ellipse cx="270" cy="458" rx="24" ry="15" transform="rotate(-16 270 458)"/>
+    <ellipse cx="530" cy="466" rx="24" ry="15" transform="rotate(14 530 466)"/>
+  </g>
+</svg>

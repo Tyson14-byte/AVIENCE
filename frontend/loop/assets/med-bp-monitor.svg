@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Home blood-pressure monitor with cuff on warm paper">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f0e6"/><stop offset="1" stop-color="#eae0cf"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".38" r=".6"><stop offset="0" stop-color="#fffaf1"/><stop offset="1" stop-color="#fffaf1" stop-opacity="0"/></radialGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="16"/></filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="400" cy="280" r="250" fill="url(#glow)"/>
+  <ellipse cx="400" cy="460" rx="220" ry="30" fill="#4b4f3f" opacity=".14" filter="url(#soft)"/>
+  <g transform="translate(250 210)">
+    <rect x="0" y="0" width="240" height="180" rx="30" fill="#fbf7ef" stroke="#e2d7c4" stroke-width="3"/>
+    <rect x="40" y="28" width="160" height="92" rx="16" fill="#dfe6d8"/>
+    <rect x="56" y="44" width="128" height="60" rx="10" fill="#eef2e8"/>
+    <rect x="72" y="60" width="40" height="10" rx="5" fill="#a9b5a0"/>
+    <rect x="72" y="78" width="64" height="8" rx="4" fill="#c3ccb9"/>
+    <circle cx="120" cy="146" r="14" fill="#c9a26a"/>
+    <circle cx="168" cy="146" r="10" fill="#d9cdb8"/>
+  </g>
+  <g transform="translate(520 250)">
+    <path d="M30 150h-4a44 44 0 0 1-44-44V44A44 44 0 0 1 26 0h4" fill="none" stroke="#8d9a85" stroke-width="12" stroke-linecap="round"/>
+    <path d="M30 132H14a26 26 0 0 1-26-26V44a26 26 0 0 1 26-26h16" fill="none" stroke="#b3bfa9" stroke-width="10" stroke-linecap="round"/>
+    <path d="M30 20c40 6 64 22 64 44s-24 40-64 46" fill="#a3b19a"/>
+    <path d="M30 20c40 6 64 22 64 44s-24 40-64 46" fill="none" stroke="#8d9a85" stroke-width="3"/>
+    <path d="M-2 76h-52" stroke="#8d9a85" stroke-width="8" stroke-linecap="round"/>
+    <path d="M-54 76v34" stroke="#8d9a85" stroke-width="8" stroke-linecap="round"/>
+  </g>
+</svg>

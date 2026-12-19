@@ -57,6 +57,19 @@ Or just open `frontend/loop/index.html` in a browser.
 Backend details, env vars and verification scripts: see `apps/api/README.md`.
 Contract: `docs/api-contract.md`. Seed scenario: `docs/seed.md`.
 
+```bash
+cd apps/api
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+# app + shop frontend: http://127.0.0.1:8000/
+# API health: http://127.0.0.1:8000/api/health
+# care-shop endpoints: /api/shop/catalog, /api/shop/check, /api/shop/consult
+```
+
+Set `OLOSTEP_API_KEY` to switch the shop's availability checks from labelled demo snapshots to live Olostep searches/scrapes over the pharmacy allowlist. Consult requests are written to `apps/api/data/consults.jsonl` and hashed into the audit chain.
+
+If you serve the frontend from a separate static server, point it at the API: `http://127.0.0.1:8765/?api=http://127.0.0.1:8000`.
+
 ## Working together
 
 ```bash
