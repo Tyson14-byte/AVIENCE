@@ -1,10 +1,10 @@
 /* ============================================================
-   Loop: "Find care near Mr Rao" (Olostep-backed when the
+   Loop: "Find care nearby" (Olostep-backed when the
    backend is connected at the same origin; labelled demo
    snapshots when running as a static page, e.g. GitHub Pages).
 
    Privacy: the request to the backend carries only the
-   category + locality. Mr Rao's name, condition, medicines
+   category + locality. The person's name, condition, medicines
    and phone are never sent to Olostep (enforced server-side
    by the PII guard as well).
    ============================================================ */
@@ -123,12 +123,7 @@
     );
   }
 
-  function speak(text) {
-    if (window.LoopSound) {
-      window.LoopSound.unlock();
-      window.LoopSound.narrate([{ speaker: "loop", text: text }]);
-    }
-  }
+  // Care buttons are silent by design: voice plays only during demo playback.
 
   function find(category) {
     var el = resultsEl();
@@ -136,7 +131,6 @@
     var label = LABELS[category] || LABELS.pharmacy;
     el.innerHTML = '<p class="care-status">Finding ' + esc(label.short) +
       " near " + esc(LOCALITY) + "…</p>";
-    speak("Finding " + label.short + " near Mr Rao in " + LOCALITY + ".");
 
     fetch("/api/care-graph/discover", {
       method: "POST",
@@ -162,7 +156,6 @@
           : "Live Olostep results for " + LOCALITY + " · lookup logged (credits on the API panel).";
         if (data.call_id) meta += " Call " + data.call_id + ".";
         renderServices(category, services, meta);
-        if (window.LoopSound) window.LoopSound.ping();
       })
       .catch(function () {
         renderFallback(category, "The API backend isn't reachable from this page.");

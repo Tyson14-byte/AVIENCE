@@ -1,15 +1,15 @@
 /* ============================================================
-   Loop: health tracker for Mr Rao's daily routine.
+   Loop: health tracker for the daily routine.
    Medicine and exercise entries are loaded from the API
    (GET /api/health-tracker, health-scope gated server-side)
    when the backend is connected; on the static page the
    same seeded demo entries are shown and tracked locally.
-   Confirming an entry speaks in Mr Rao's voice.
+   Confirming an entry is silent (voice is playback only).
    ============================================================ */
 (function () {
   "use strict";
 
-  var ELDER_ID = "m_iyer"; // backend elder member (Mr Rao in the site story)
+  var ELDER_ID = "m_iyer"; // backend elder member
 
   var FALLBACK = [
     { id: "ht_med_0800", kind: "medicine", title: "Morning medicine", detail: "BP tablet after breakfast, as prescribed", scheduled_at: "2026-12-19T08:00:00+05:30", status: "taken", confirmed_by: "m_iyer", confirmed_at: "2026-12-19T08:05:00+05:30" },
@@ -105,13 +105,7 @@
     if (status && statusText) status.textContent = statusText;
   }
 
-  function speakConfirmed(kind) {
-    if (!window.LoopSound) return;
-    window.LoopSound.unlock();
-    var text = kind === "exercise" ? "Walk done. Thank you." : "Taken. Thank you.";
-    window.LoopSound.narrate([{ speaker: "rao", text: text }]);
-    window.LoopSound.ping();
-  }
+  // Confirming is silent by design: voice plays only during demo playback.
 
   function findEntry(id) {
     for (var i = 0; i < entries.length; i++) {
@@ -125,9 +119,8 @@
       entry.status = "taken";
       entry.confirmed_by = ELDER_ID;
       render(backendLive
-        ? "Confirmed. Loop shows Mr Rao's routine as up to date."
+        ? "Confirmed. Loop shows the routine as up to date."
         : "Confirmed on this page (demo data).");
-      speakConfirmed(entry.kind);
     }
     if (btn) { btn.disabled = true; btn.textContent = "Confirming…"; }
     if (!backendLive) { applyLocal(); return; }
@@ -144,8 +137,7 @@
         entry.status = saved.status || "taken";
         entry.confirmed_by = saved.confirmed_by || ELDER_ID;
         entry.confirmed_at = saved.confirmed_at || null;
-        render("Confirmed with Loop. Thank you, Mr Rao.");
-        speakConfirmed(entry.kind);
+        render("Confirmed with Loop.");
       })
       .catch(function () {
         backendLive = false;
@@ -174,7 +166,7 @@
       .then(function (data) {
         entries = data.entries || [];
         backendLive = true;
-        render("Today's routine, live from Loop. Mr Rao confirms each item himself.");
+        render("Today's routine, live from Loop. The older adult confirms each item themselves.");
       })
       .catch(function () {
         entries = JSON.parse(JSON.stringify(FALLBACK));

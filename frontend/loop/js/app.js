@@ -280,7 +280,7 @@
       els.tasksPanel.innerHTML = head +
         '<div class="task-list"><div class="task"><div class="task-top">' +
         '<span class="mono">GROUP REQUEST</span><span class="pill pill-dark-red">Unconfirmed</span></div>' +
-        "<h4>Check on Mr Rao</h4>" +
+        "<h4>Check on them</h4>" +
         '<div class="task-meta"><span>Owner · No one (5 people saw it)</span><span>Due · No deadline</span></div>' +
         '<p class="task-note">Priya asked the group on Monday. Everyone assumed someone else would go. Nothing was ever confirmed.</p>' +
         "</div></div>";
@@ -347,13 +347,13 @@
 
   var presenceActive = "daughter";
 
-  // Everyone connected to Mr Rao, in one row. In Loop mode clicking a
+  // Everyone connected to the older adult, in one row. In Loop mode clicking a
   // person switches the role view; in group chat the same people are
   // all in one thread and see everything.
   function renderPresence() {
     if (!els.presenceRow) return;
     var people = [
-      { role: "rao", name: "Mr Rao", initials: "MR" },
+      { role: "rao", name: "Older adult", initials: "OA" },
       { role: "daughter", name: "Priya", initials: "PR" },
       { role: "neighbour", name: "Dev", initials: "DV" },
       { role: "doctor", name: "Dr. Nair", initials: "DN" }
@@ -373,8 +373,8 @@
     }).join("");
     if (els.presenceNote) {
       els.presenceNote.textContent = sim.mode === "chat"
-        ? "All 5 people are in the group chat and see the same thread about Mr Rao."
-        : "Everyone is connected to Mr Rao. Each person sees only what he allows — click a person to see their view.";
+        ? "All 5 people are in the group chat and see the same thread."
+        : "Everyone is connected. Each person sees only what the older adult allows. Click a person to see their view.";
     }
   }
 
@@ -412,17 +412,17 @@
       hidden++;
       return '<div class="role-field hidden"><div class="role-field-label"><span>' + f.label +
         '</span><span>hidden</span></div><div class="role-field-value">' +
-        '<svg class="icon"><use href="#i-lock"/></svg>Hidden by Mr Rao</div></div>';
+        '<svg class="icon"><use href="#i-lock"/></svg>Hidden by the older adult</div></div>';
     }).join("");
 
     var banner = role === "rao"
       ? '<div class="role-banner good"><svg class="icon"><use href="#i-eye"/></svg>Full record · visible to you</div>'
-      : '<div class="role-banner good"><svg class="icon"><use href="#i-lock"/></svg>Filtered by Mr Rao’s consent</div>';
+      : '<div class="role-banner good"><svg class="icon"><use href="#i-lock"/></svg>Filtered by the older adult’s consent</div>';
 
     var count = role === "rao" ? "6 / 6" : visible + " / " + fields.length;
     var foot = role === "rao"
       ? 'You decide who else sees this. <a href="#privacy">Change permissions</a>.'
-      : 'Mr Rao controls this view. <a href="#privacy">Change permissions</a>.';
+      : 'The older adult controls this view. <a href="#privacy">Change permissions</a>.';
 
     return banner +
       '<div class="role-person"><span class="avatar lg">' + info.initials +
@@ -473,9 +473,49 @@
     return window.LoopSound || null;
   }
 
-  // Spoken lines for the current step: Loop narrates, Mr Rao leaves
-  // voicemails, Loop assigns each task aloud, and the people speak
-  // their own feed lines in their own voices (see js/sound.js).
+  function clearPlayExtras() {
+    var S = sound();
+    if (S && S.clearUpdates) S.clearUpdates();
+    var wrap = document.getElementById("phonePopups");
+    if (wrap) wrap.innerHTML = "";
+  }
+
+  // Simulated phone alert pop-ups: when there is no answer, Loop alerts
+  // land on the phones of the daughter, neighbour, friend and clinic.
+  function showPhonePopups(step) {
+    var map = D.STEP_NOTIFY || {};
+    var items = map[step.title] || [];
+    var wrap = document.getElementById("phonePopups");
+    if (!wrap || !items.length) return;
+    items.forEach(function (n, i) {
+      window.setTimeout(function () {
+        var actor = D.ACTORS[n.to] || { name: n.to, initials: "?" };
+        var card = document.createElement("div");
+        card.className = "phone-popup";
+        card.setAttribute("role", "status");
+        card.innerHTML =
+          '<span class="phone-popup-avatar">' + esc(actor.initials) + "</span>" +
+          '<div class="phone-popup-main"><div class="phone-popup-top"><strong>' +
+          esc(actor.name) + '</strong><span>Loop · now</span>' +
+          '<button type="button" class="phone-popup-close" aria-label="Dismiss notification">×</button></div>' +
+          "<p>" + esc(n.text) + "</p></div>";
+        wrap.appendChild(card);
+        while (wrap.children.length > 3) wrap.removeChild(wrap.firstChild);
+        requestAnimationFrame(function () { card.classList.add("show"); });
+        function dismiss() {
+          if (!card.parentNode) return;
+          card.classList.remove("show");
+          window.setTimeout(function () { card.remove(); }, 350);
+        }
+        card.querySelector(".phone-popup-close").addEventListener("click", dismiss);
+        window.setTimeout(dismiss, 8000);
+      }, 900 + i * 1000);
+    });
+  }
+
+  // Spoken lines for the current step: Loop narrates, the older adult
+  // leaves voicemails, Loop assigns each task aloud, and the people
+  // speak their own feed lines in their own voices (see js/sound.js).
   // Ordering puts essential lines first; system summaries last.
   function narrateCurrentStep() {
     var S = sound();
@@ -484,23 +524,32 @@
     if (!S || !step) return 2600;
 
     var prevMissed = sim.current > 0 ? (steps[sim.current - 1].missed || 0) : 0;
-    var head = [{ speaker: "loop", text: DAYS[step.day] + " " + step.time + ". " + step.title + "." }];
+    var DAYS_HI = ["सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि", "रवि"];
+    var titleHi = (D.TITLE_HINDI || {})[step.title] || step.title;
+    var head = [{
+      speaker: "loop",
+      text: DAYS[step.day] + " " + step.time + ". " + step.title + ".",
+      hi: DAYS_HI[step.day] + " " + step.time + ". " + titleHi + "।"
+    }];
     var voicemail = [];
     if (sim.mode === "loop" && step.missed >= 1 && prevMissed === 0) {
-      // The missed call left a voicemail from Mr Rao himself.
-      voicemail.push({ beep: true });
+      // The missed call left a voicemail from the older adult themself.
       voicemail.push({
         speaker: "rao", voicemail: true,
-        text: "Hello... this is Mr Rao. I missed your morning call. I am alright, just a little unsteady today. Please do not worry, I will call back."
+        text: "Hello... it’s me. I missed your morning call. I am alright, just a little unsteady today. Please do not worry, I will call back.",
+        hi: "नमस्ते... मैं हूँ। आपकी सुबह की कॉल छूट गई। मैं ठीक हूँ, बस आज थोड़ा अस्थिर हूँ। चिंता न करें, मैं वापस कॉल करूँगा।"
       });
     }
+    var TASK_HINDI = { "Home visit": "घर का दौरा", "Welfare check": "कल्याण जाँच", "Morning call": "सुबह की कॉल" };
     var assigns = [];
     (step.tasks || []).forEach(function (t) {
-      if (t.owner) {
+      if (t.owner && t.id !== "call") {
         assigns.push({
           speaker: "loop",
           text: "Task assigned: " + t.title + ", to " + t.owner +
-            (t.due ? ", due " + t.due : "") + ". Please reply yes or no."
+            (t.due ? ", due " + t.due : "") + ". Please reply yes or no.",
+          hi: "कार्य दिया गया: " + (TASK_HINDI[t.title] || t.title) + ", " + t.owner +
+            (t.due ? ", समय: " + t.due : "") + "। कृपया हाँ या नहीं में जवाब दें।"
         });
       }
     });
@@ -508,29 +557,30 @@
     var loops = [];
     var systems = [];
     (step.feed || []).forEach(function (f) {
-      var line = { speaker: f.actor, text: f.text };
+      var line = {
+        speaker: f.actor, text: f.text,
+        hi: (D.FEED_HINDI || {})[f.text] || f.text
+      };
       if (f.actor === "loop") loops.push(line);
       else if (f.actor === "system") systems.push(line);
       else people.push(line);
     });
     var tail = [];
     if (sim.mode === "loop" && step.resolved && !step.weekReview) {
-      tail.push({ speaker: "loop", text: "Loop closed." });
+      tail.push({ speaker: "loop", text: "Loop closed.", hi: "लूप बंद हो गया।" });
     }
     if (sim.mode === "loop" && step.weekReview) {
-      tail.push({ speaker: "loop", text: "Loop closed." });
-      tail.push({ beep: true });
+      tail.push({ speaker: "loop", text: "Loop closed.", hi: "लूप बंद हो गया।" });
       tail.push({
         speaker: "rao", voicemail: true,
-        text: "Thank you... the nurse came on Friday and the GP called on Saturday. I am alright now. Please tell Priya not to worry."
+        text: "Thank you... the nurse came on Friday and the GP called on Saturday. I am alright now. Please tell Priya not to worry.",
+        hi: "धन्यवाद... शुक्रवार को नर्स आई थीं और शनिवार को GP ने कॉल किया था। मैं अब ठीक हूँ। कृपया प्रिया को बता दीजिए कि चिंता न करें।"
       });
     }
 
-    if (step.alert && step.alert.resolved) S.chime();
-    else if (step.alert) S.alertTone();
-    else S.tick();
-
-    return S.narrate(head.concat(voicemail, assigns, people, loops, tail, systems));
+    var delay = S.narrate(head.concat(voicemail, assigns, people, loops, tail, systems));
+    showPhonePopups(step);
+    return delay;
   }
 
   function scheduleNext(narrateMs) {
@@ -600,6 +650,7 @@
 
   function restart() {
     pause();
+    clearPlayExtras();
     sim.current = 0;
     lastFeedCount = 0;
     render({ animate: false });
@@ -610,6 +661,7 @@
   function setMode(mode) {
     if (!STEPS[mode]) return;
     pause();
+    clearPlayExtras();
     sim.mode = mode;
     sim.current = 0;
     lastFeedCount = 0;

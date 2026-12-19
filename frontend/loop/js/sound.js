@@ -20,7 +20,7 @@ window.LoopSound = (function () {
   var PROFILES = {
     loop:      { label: "Loop",      rate: 1.08, pitch: 1.0 },
     system:    { label: "System",    rate: 1.1,  pitch: 0.95 },
-    rao:       { label: "Mr Rao",    rate: 0.78, pitch: 0.52 },
+    rao:       { label: "Older adult",    rate: 0.78, pitch: 0.52 },
     daughter:  { label: "Priya",     rate: 1.06, pitch: 1.12 },
     neighbour: { label: "Dev",       rate: 1.05, pitch: 0.85 },
     nurse:     { label: "Nurse",     rate: 1.0,  pitch: 1.05 },
@@ -36,6 +36,22 @@ window.LoopSound = (function () {
   var token = 0;
   var simTimer = null;
   var voices = [];
+  var lang = "en";
+  try {
+    lang = window.localStorage.getItem("loop-lang") === "hi" ? "hi" : "en";
+  } catch (e) { /* default English */ }
+
+  function chosenText(line) {
+    return (lang === "hi" && line.hi) ? line.hi : line.text;
+  }
+
+  function speakerName(line) {
+    var profile = PROFILES[line.speaker] || PROFILES.loop;
+    var actors = (window.LOOP_DATA && window.LOOP_DATA.ACTORS) || {};
+    return line.voicemail
+      ? (actors[line.speaker] ? actors[line.speaker].name : profile.label) + " · voicemail"
+      : (actors[line.speaker] ? actors[line.speaker].name : profile.label);
+  }
 
   function speechAvailable() {
     try {
@@ -54,6 +70,19 @@ window.LoopSound = (function () {
 
   function pickVoice(speaker) {
     if (!voices.length) return null;
+    if (lang === "hi") {
+      var hiVoices = voices.filter(function (x) { return /^hi/i.test(x.lang || ""); });
+      if (hiVoices.length) {
+        var list = FEMALE_SPEAKERS[speaker] ? FEMALE_HINTS : MALE_HINTS;
+        for (var h = 0; h < hiVoices.length; h++) {
+          var hn = (hiVoices[h].name || "").toLowerCase();
+          for (var k = 0; k < list.length; k++) {
+            if (hn.indexOf(list[k]) !== -1) return hiVoices[h];
+          }
+        }
+        return hiVoices[0];
+      }
+    }
     var i, v;
     var wantsFemale = !!FEMALE_SPEAKERS[speaker];
     var wantsMale = (speaker === "rao" || speaker === "neighbour" || speaker === "doctor");
@@ -87,13 +116,8 @@ window.LoopSound = (function () {
       if (speaker) speaker.textContent = "Voicemail";
       if (text) text.textContent = "● recording…";
     } else {
-      var profile = PROFILES[line.speaker] || PROFILES.loop;
-      var actors = (window.LOOP_DATA && window.LOOP_DATA.ACTORS) || {};
-      var name = line.voicemail
-        ? (actors[line.speaker] ? actors[line.speaker].name : profile.label) + " · voicemail"
-        : (actors[line.speaker] ? actors[line.speaker].name : profile.label);
-      if (speaker) speaker.textContent = name;
-      if (text) text.textContent = line.text;
+      if (speaker) speaker.textContent = speakerName(line);
+      if (text) text.textContent = chosenText(line);
     }
     cap.hidden = false;
     cap.classList.add("show");
@@ -107,6 +131,7 @@ window.LoopSound = (function () {
   /* ---------- WebAudio tones ---------- */
 
   function ensureCtx() {
+    return null; // tones removed: only spoken narration during playback
     try {
       if (!ctx) {
         var AC = window.AudioContext || window.webkitAudioContext;
@@ -119,6 +144,7 @@ window.LoopSound = (function () {
   }
 
   function tone(freq, durMs, type, gainVal, delayMs) {
+    return; // no UI tones anywhere; voice only while the demo plays
     if (!enabled) return;
     var ac = ensureCtx();
     if (!ac) return;
@@ -165,11 +191,38 @@ window.LoopSound = (function () {
     return (lines || []).reduce(function (sum, l) { return sum + estimateLineMs(l); }, 0);
   }
 
+  function logUpdate(line) {
+    var list = document.getElementById("updatesList");
+    if (!list) return;
+    var empty = list.querySelector(".updates-empty");
+    if (empty) empty.remove();
+    var item = document.createElement("div");
+    item.className = "update-item";
+    var who = document.createElement("span");
+    who.className = "update-speaker";
+    who.textContent = speakerName(line);
+    var what = document.createElement("p");
+    what.textContent = chosenText(line);
+    item.appendChild(who);
+    item.appendChild(what);
+    list.appendChild(item);
+    while (list.children.length > 40) list.removeChild(list.firstChild);
+    list.scrollTop = list.scrollHeight;
+  }
+
+  function clearUpdates() {
+    var list = document.getElementById("updatesList");
+    if (list) {
+      list.innerHTML = '<p class="care-empty updates-empty">No updates yet. Press Play and listen.</p>';
+    }
+  }
+
   function nextLine(myToken) {
     if (myToken !== token) return;
     if (!queue.length) return;
     var line = queue.shift();
     showCaption(line);
+    if (!line.beep) logUpdate(line);
     if (line.beep) {
       beep();
       simTimer = window.setTimeout(function () { nextLine(myToken); }, 520);
@@ -182,7 +235,8 @@ window.LoopSound = (function () {
     }
     try {
       var profile = PROFILES[line.speaker] || PROFILES.loop;
-      var u = new SpeechSynthesisUtterance(line.text);
+      var u = new SpeechSynthesisUtterance(chosenText(line));
+      u.lang = lang === "hi" ? "hi-IN" : "en-IN";
       var voice = pickVoice(line.speaker);
       if (voice) u.voice = voice;
       u.rate = profile.rate;
@@ -218,8 +272,8 @@ window.LoopSound = (function () {
     var btn = document.getElementById("soundBtn");
     if (!btn) return;
     btn.setAttribute("aria-pressed", enabled ? "true" : "false");
-    btn.setAttribute("aria-label", enabled ? "Mute narration and sounds" : "Unmute narration and sounds");
-    btn.title = enabled ? "Sound on. Click to mute" : "Sound off. Click to unmute";
+    btn.setAttribute("aria-label", enabled ? "Mute voice narration" : "Unmute voice narration");
+    btn.title = enabled ? "Voice on. Click to mute" : "Voice off. Click to unmute";
     var use = btn.querySelector("use");
     if (use) use.setAttribute("href", enabled ? "#i-sound-on" : "#i-sound-off");
   }
@@ -233,13 +287,35 @@ window.LoopSound = (function () {
 
   function isEnabled() { return enabled; }
 
+  function renderLang() {
+    var btn = document.getElementById("langBtn");
+    if (!btn) return;
+    btn.setAttribute("aria-pressed", lang === "hi" ? "true" : "false");
+    btn.title = lang === "hi" ? "Narration language: Hindi. Click for English" : "Narration language: English. Click for Hindi";
+    var label = btn.querySelector(".lang-label");
+    if (label) label.textContent = lang === "hi" ? "हिंदी" : "EN";
+  }
+
+  function setLang(v) {
+    lang = v === "hi" ? "hi" : "en";
+    try { window.localStorage.setItem("loop-lang", lang); } catch (e) { /* ignore */ }
+    stop();
+    renderLang();
+  }
+
   function init() {
     renderToggle();
+    renderLang();
     var btn = document.getElementById("soundBtn");
     if (btn) {
       btn.addEventListener("click", function () {
         setEnabled(!enabled);
-        if (enabled) { ensureCtx(); click(); }
+      });
+    }
+    var langBtn = document.getElementById("langBtn");
+    if (langBtn) {
+      langBtn.addEventListener("click", function () {
+        setLang(lang === "hi" ? "en" : "hi");
       });
     }
     document.addEventListener("visibilitychange", function () {
@@ -266,6 +342,9 @@ window.LoopSound = (function () {
     unlock: function () { ensureCtx(); },
     setEnabled: setEnabled,
     enabled: isEnabled,
-    estimateMs: estimateMs
+    estimateMs: estimateMs,
+    setLang: setLang,
+    getLang: function () { return lang; },
+    clearUpdates: clearUpdates
   };
 })();

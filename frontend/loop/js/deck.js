@@ -13,7 +13,7 @@
     top: "Home",
     problem: "The problem",
     how: "How it works",
-    demo: "Live demo",
+    demo: "Consult",
     privacy: "Privacy and safety",
     footer: "End"
   };

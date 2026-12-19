@@ -55,7 +55,7 @@
       <nav class="nav-links" aria-label="Primary">
         <a href="#problem">Problem</a>
         <a href="#how">How it works</a>
-        <a href="#demo">Demo</a>
+        <a href="#demo">Consult</a>
         <a href="#privacy">Privacy &amp; safety</a>
       </nav>
       <a class="btn btn-sm btn-primary" href="#demo" data-start-demo>Run the demo</a>
@@ -69,17 +69,17 @@
         <div class="hero-copy">
           <h1>Loop</h1>
           <p class="lede lede-strong">A care coordinator that turns “I’ll try” into a confirmed visit.</p>
-          <p class="lede">Mr Rao lives alone. His daughter is travelling, a neighbour is willing, and his clinic is busy. Each of them sees only part of the picture. Loop connects them, gives each task one owner and one deadline, and marks it done only when someone confirms it.</p>
+          <p class="lede">Loop helps a family and neighbours coordinate care for an older adult living alone. Each task gets one owner and one deadline, and it is marked done only when someone confirms it.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#demo" data-start-demo>
-              Watch the demo
+              Start consult
               <svg class="icon"><use href="#i-arrow"/></svg>
             </a>
           </div>
           <p class="hero-meta-line">Consent-controlled · One owner per task · No medical advice</p>
         </div>
 
-        <div class="hero-visual" aria-label="Example conversation between Loop and Mr Rao's neighbour">
+        <div class="hero-visual" aria-label="Example conversation between Loop and a neighbour">
           <div class="phone-card">
             <div class="phone-top">
               <span class="phone-title"><span class="phone-dot"></span>Loop</span>
@@ -88,7 +88,7 @@
             <div class="chat">
               <div class="bubble agent">
                 <span class="bubble-name">Loop</span>
-                Mr Rao missed his 8:15 call again. Can you visit today before 6? <strong>Yes or no.</strong>
+                The 8:15 call went unanswered again. Can you visit today before 6? <strong>Yes or no.</strong>
               </div>
               <div class="bubble person">
                 <span class="bubble-name">Dev · neighbour</span>
@@ -107,7 +107,7 @@
                   <span class="mono">TASK 01</span>
                   <span class="pill pill-amber">Promised</span>
                 </div>
-                <strong>Visit Mr Rao</strong>
+                <strong>Home visit</strong>
                 <div class="task-chip-meta"><span>Owner · Dev</span><span>Due · 18:00</span></div>
               </div>
             </div>
@@ -224,11 +224,12 @@
     </section>
 
     <section class="demo-section" id="demo">
+      <div class="phone-popups" id="phonePopups" aria-live="polite"></div>
       <div class="container">
         <div class="demo-head">
           <div class="demo-head-copy">
-            <p class="eyebrow light">Live demo</p>
-            <h2>One week with Mr Rao</h2>
+            <p class="eyebrow light">Consult</p>
+            <h2>One week with Loop</h2>
             <p>Compare what happens in a group chat and in Loop. All people and events are fictional.</p>
           </div>
           <div class="mode-switch" role="group" aria-label="Demo mode">
@@ -252,8 +253,11 @@
             <button id="nextBtn" class="tool-btn" aria-label="Next step" title="Next">
               <svg class="icon"><use href="#i-next"/></svg>
             </button>
-            <button id="soundBtn" class="tool-btn" type="button" aria-pressed="true" aria-label="Mute narration and sounds" title="Sound on. Click to mute">
+            <button id="soundBtn" class="tool-btn" type="button" aria-pressed="true" aria-label="Mute voice narration" title="Voice on. Click to mute">
               <svg class="icon"><use href="#i-sound-on"/></svg>
+            </button>
+            <button id="langBtn" class="tool-btn lang-btn" type="button" aria-pressed="false" aria-label="Switch narration language between English and Hindi" title="Narration language: English. Click for Hindi">
+              <span class="lang-label">EN</span>
             </button>
           </div>
           <div class="step-readout" aria-live="polite">
@@ -268,6 +272,16 @@
           <span class="narr-speaker" id="narrSpeaker">Loop</span>
           <span class="narr-text" id="narrText"></span>
         </div>
+
+        <section class="d-card updates-card" aria-label="Spoken updates">
+          <div class="d-card-head">
+            <h3>Spoken updates</h3>
+            <span class="mono subtle">what Loop says, as it says it</span>
+          </div>
+          <div class="updates-list" id="updatesList">
+            <p class="care-empty updates-empty">No updates yet. Press Play and listen.</p>
+          </div>
+        </section>
 
         <div class="demo-grid demo-grid-top">
           <section class="d-card" id="statusPanel" aria-label="Concern status"></section>
@@ -289,10 +303,10 @@
               <h3>What each person sees</h3>
               <span class="mono subtle" id="roleMode">consent-filtered</span>
             </div>
-            <div class="presence-row" id="presenceRow" aria-label="People connected to Mr Rao"></div>
+            <div class="presence-row" id="presenceRow" aria-label="People connected to the older adult"></div>
             <p class="presence-note" id="presenceNote"></p>
             <div class="role-tabs" id="roleTabs" role="tablist" aria-label="View as">
-              <button type="button" role="tab" data-role="rao" aria-controls="rolePanel" aria-selected="false">Mr Rao</button>
+              <button type="button" role="tab" data-role="rao" aria-controls="rolePanel" aria-selected="false">Older adult</button>
               <button type="button" role="tab" data-role="daughter" aria-controls="rolePanel" aria-selected="true">Priya</button>
               <button type="button" role="tab" data-role="neighbour" aria-controls="rolePanel" aria-selected="false">Dev</button>
               <button type="button" role="tab" data-role="doctor" aria-controls="rolePanel" aria-selected="false">Dr. Nair</button>
@@ -307,7 +321,7 @@
             <span class="mono subtle">today · medicine and exercise</span>
           </div>
           <p class="care-intro">
-            Mr Rao confirms each medicine and exercise himself. Loop follows up if one is missed.
+            The older adult confirms each medicine and exercise themselves. Loop follows up if one is missed.
             These details follow his consent settings: only people he allows can see them.
           </p>
           <div class="health-grid">
@@ -328,15 +342,15 @@
           </div>
         </section>
 
-        <section class="d-card care-card" aria-label="Find care near Mr Rao">
+        <section class="d-card care-card" aria-label="Find care nearby">
           <div class="d-card-head">
-            <h3>Find care near Mr Rao</h3>
+            <h3>Find care nearby</h3>
             <span class="mono subtle">Olostep-verified nearby</span>
           </div>
           <p class="care-intro">
-            If he does not respond, Loop looks up a nearby <strong>pharmacy</strong> (medicine),
+            If they do not respond, Loop looks up a nearby <strong>pharmacy</strong> (medicine),
             <strong>doctor / clinic</strong>, or <strong>hospital</strong> and shares it with the
-            neighbour, daughter and coordinator. Public details only, never his health notes.
+            neighbour, daughter and coordinator. Public details only, never their health notes.
             In a real emergency call <strong>112</strong> or <strong>108</strong> now.
           </p>
           <div class="care-actions">
@@ -367,7 +381,7 @@
         <div class="section-head split">
           <div>
             <p class="eyebrow">Privacy and safety</p>
-            <h2>Mr Rao decides who sees what.</h2>
+            <h2>The older adult decides who sees what.</h2>
           </div>
           <p class="section-lede">He chooses, for each person and each purpose, what they can see. He can change this at any time, and every change is logged. Dev sees visiting hours and his task. He does not see health notes, medicines or where the spare key is kept.</p>
         </div>
@@ -375,15 +389,15 @@
         <div class="consent-card">
           <div class="consent-head">
             <div class="consent-editor">
-              <span class="badge"><svg class="icon"><use href="#i-lock"/></svg> Editing as Mr Rao</span>
-              <p>Only Mr Rao can change these. Every change applies live to the demo above.</p>
+              <span class="badge"><svg class="icon"><use href="#i-lock"/></svg> Editing as the older adult</span>
+              <p>Only they can change these. Every change applies live to the demo above.</p>
             </div>
             <div class="consent-count" id="consentCount"><strong>13</strong> of 18 permissions granted</div>
           </div>
           <p class="scroll-hint consent-hint">Swipe sideways to see all three people →</p>
           <div class="consent-scroll">
             <table class="consent-table" id="consentTable">
-              <caption class="sr-only">Data sharing permissions controlled by Mr Rao</caption>
+              <caption class="sr-only">Data sharing permissions controlled by the older adult</caption>
             </table>
           </div>
           <div class="audit-line" id="auditLine" aria-live="polite">
@@ -439,7 +453,7 @@
       <div class="container">
         <div class="safety-strip">
           <h3>What Loop will not do</h3>
-          <p>Loop will not diagnose, advise on medication, or decide that someone is fine. A “maybe” is recorded as unanswered, alerts are filtered by consent, and every question, answer and permission change is written to an audit log that Mr Rao can see. Mr Rao, his daughter or his clinician can pause the agent, reassign a task or revoke access.</p>
+          <p>Loop will not diagnose, advise on medication, or decide that someone is fine. A “maybe” is recorded as unanswered, alerts are filtered by consent, and every question, answer and permission change is written to an audit log that the older adult can see. The older adult, their family or their clinician can pause the agent, reassign a task or revoke access.</p>
         </div>
       </div>
     </section>
