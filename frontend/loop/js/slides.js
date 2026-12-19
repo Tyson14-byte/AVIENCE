@@ -6,7 +6,21 @@
 (function () {
   "use strict";
 
-  var KEY = "loop.slides";
+  var KEY = "loop.slides.v2";
+  var LABELS = {
+    hero: "Home",
+    problem: "Problem",
+    how: "The loop",
+    stories: "Stories",
+    demo: "Consult",
+    shop: "Shop",
+    privacy: "Privacy",
+    "care-nearby": "Care nearby",
+    escalation: "Escalation",
+    care: "Care",
+    guardrails: "Guardrails",
+    footer: "End"
+  };
   var root = document.documentElement;
   var track = null;
   var toggle = null;
@@ -21,8 +35,8 @@
   function $$(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
 
   function stored() {
-    try { return window.localStorage.getItem(KEY) === "on"; }
-    catch (e) { return false; }
+    try { return window.localStorage.getItem(KEY) !== "off"; }
+    catch (e) { return true; }
   }
 
   function save(on) {
@@ -76,8 +90,11 @@
     if (!slides.length) return;
     index = currentIndex();
     if (counter) {
+      var cur = slides[index];
+      var key = cur.id || (index === 0 ? "hero" : "");
+      var label = LABELS[key] || "";
       counter.textContent = String(index + 1).padStart(2, "0") + " / " +
-        String(slides.length).padStart(2, "0");
+        String(slides.length).padStart(2, "0") + (label ? " · " + label : "");
     }
     if (prevBtn) prevBtn.disabled = index === 0;
     if (nextBtn) nextBtn.disabled = index === slides.length - 1;
@@ -161,15 +178,18 @@
 
     document.addEventListener("keydown", function (e) {
       if (!isOn()) return;
-      var tag = (e.target.tagName || "").toLowerCase();
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      var t = e.target;
+      var tag = (t && t.tagName ? t.tagName : "").toLowerCase();
       if (["input", "textarea", "select", "button", "a", "summary"].indexOf(tag) !== -1) return;
+      if (t && t.closest && t.closest("#roleTabs, .scrubber, [contenteditable]")) return;
       if (e.key === "ArrowRight") { e.preventDefault(); goTo(index + 1); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); goTo(index - 1); }
     });
 
     document.addEventListener("click", function (e) {
       if (!isOn()) return;
-      var a = e.target.closest('a[href^="#"]');
+      var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
       if (!a) return;
       var href = a.getAttribute("href");
       if (!href || href === "#") return;
@@ -186,7 +206,33 @@
       }
     });
 
-    window.addEventListener("resize", setTop);
+    // Support horizontal wheel/trackpad scrolling and Shift+wheel on desktop.
+    var wheelLock = false;
+    track.addEventListener("wheel", function (e) {
+      if (!isOn()) return;
+      var slide = slides[index];
+      if (!slide) return;
+      if (e.target && e.target.closest && e.target.closest(".feed, .updates-list, .table-scroll, .consent-scroll, .care-results, .guide-log, .consult-body")) return;
+      if (e.shiftKey && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        track.scrollLeft += e.deltaY;
+        return;
+      }
+      // If a short slide has no vertical scroll range, convert a vertical wheel flick into one horizontal slide step.
+      var canScrollVert = slide.scrollHeight > slide.clientHeight + 2;
+      if (!canScrollVert && Math.abs(e.deltaY) > Math.abs(e.deltaX) && Math.abs(e.deltaY) > 12) {
+        e.preventDefault();
+        if (wheelLock) return;
+        wheelLock = true;
+        goTo(index + (e.deltaY > 0 ? 1 : -1));
+        window.setTimeout(function () { wheelLock = false; }, 450);
+      }
+    }, { passive: false });
+
+    window.addEventListener("resize", function () {
+      setTop();
+      if (isOn()) goTo(index, false);
+    });
     document.addEventListener("loop:langchange", setTop);
   }
 
