@@ -55,14 +55,11 @@
   }
 
   function apply(instant) {
-    if (!track) return;
-    if (instant) track.classList.add("no-transition");
-    track.style.transform = "translateX(" + (-index * 100) + "%)";
-    if (instant) {
-      // Force reflow, then re-enable the transition for later moves.
-      void track.offsetWidth;
-      track.classList.remove("no-transition");
-    }
+    if (!track || !viewport) return;
+    viewport.scrollTo({
+      left: index * viewport.clientWidth,
+      behavior: instant ? "auto" : "smooth"
+    });
     slides.forEach(function (el, i) {
       // inert keeps off-screen slides out of the tab order / AT tree.
       if ("inert" in el) el.inert = i !== index;
@@ -182,6 +179,8 @@
         goTo(id);
       }
     });
+
+    window.addEventListener("resize", function () { apply(true); });
 
     window.addEventListener("popstate", function () {
       var id = (window.location.hash || "").slice(1);

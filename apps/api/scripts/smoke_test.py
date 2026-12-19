@@ -203,6 +203,13 @@ check("discover clinic returns a listing (doctor)", s == 200 and len(b.get("serv
 s, b, _ = call("POST", "/api/care-graph/discover", {"category": "hospital", "locality": "Kothrud, Pune"}, member="m_coord")
 check("discover hospital returns a listing (emergency)", s == 200 and len(b.get("services", [])) >= 1, f"{s} {str(b)[:200]}")
 
+# --- current care details (medicines, prescription, doctor, hospital) ----------
+s, b, _ = call("GET", "/api/care-details", member="m_iyer")
+check("care details for elder: medicines + prescription", s == 200 and len(b.get("medicines", [])) >= 1 and "Dr. Nair" in b.get("prescription", {}).get("summary", ""), f"{s} {b}")
+check("care details: doctor + hospital with phones", b.get("doctor", {}).get("id") == "svc_practo_kothrud" and bool(b.get("doctor", {}).get("phone")) and b.get("hospital", {}).get("id") == "svc_manipal_kothrud", f"{b.get('doctor')} {b.get('hospital')}")
+s, b, _ = call("GET", "/api/care-details", member="m_meera")
+check("care details blocked without health scope", s == 403 and b.get("error", {}).get("code") == "FORBIDDEN_SCOPE", f"{s} {b}")
+
 # --- audit ---------------------------------------------------------------------
 s, b, _ = call("POST", "/api/audit/verify", {}, member="m_coord")
 check("audit chain verifies", s == 200 and b.get("valid") is True, f"{s} {b}")

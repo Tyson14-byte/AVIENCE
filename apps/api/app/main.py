@@ -587,6 +587,41 @@ def check_in_health(entry_id: str, payload: dict | None = Body(default=None),
     return health_log_view(entry)
 
 
+@app.get("/api/care-details")
+def care_details(actor: Member = Depends(require_actor),
+                 db: Session = Depends(get_session)):
+    """Current care for the elder: medicines, prescription, current doctor
+    and nearest hospital. Health data: elder or health-scope member only.
+    Doctor/hospital come from the care-graph services (Olostep-verified
+    when a key is configured, labelled demo snapshots otherwise)."""
+    from sqlalchemy import select as _select
+
+    elder = db.scalars(_select(Member).where(Member.role == "elder")).first()
+    if elder is not None and actor.id != elder.id \
+            and not consent_svc.check(db, actor, "health"):
+        raise forbidden_scope("Member lacks health scope for care details")
+
+    def _svc(sid):
+        try:
+            return care_graph.get_service(db, sid)
+        except ApiError:
+            return None
+
+    return {
+        "medicines": [
+            {"name": "Amlodipine 5 mg", "schedule": "08:00", "note": "with breakfast"},
+            {"name": "Lunch medicine", "schedule": "13:00", "note": "after lunch"},
+        ],
+        "prescription": {
+            "prescriber": "Dr. Nair, GP",
+            "date": "12 Nov 2026",
+            "summary": "Prescribed by Dr. Nair, GP · Last prescription 12 Nov 2026",
+        },
+        "doctor": _svc("svc_practo_kothrud"),
+        "hospital": _svc("svc_manipal_kothrud"),
+    }
+
+
 # --------------------------------------------------------------------------
 # concerns
 # --------------------------------------------------------------------------

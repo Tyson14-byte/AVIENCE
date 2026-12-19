@@ -312,7 +312,24 @@ window.LoopI18n = (function () {
     "Confirmed. Loop shows the routine as up to date.": "पुष्ट किया गया। Loop दिनचर्या को अद्यतन दिखा रहा है।",
     "Confirmed on this page (demo data).": "इस पृष्ठ पर पुष्ट किया गया (डेमो डेटा)।",
     "Today's routine, live from Loop. The older adult confirms each item themselves.": "आज की दिनचर्या, Loop से लाइव। वरिष्ठ नागरिक स्वयं प्रत्येक आइटम की पुष्टि करते हैं।",
-    "Demo tracker shown on this page. Connect the backend to sync confirmations.": "इस पृष्ठ पर डेमो ट्रैकर दिखाया जा रहा है। सिंक के लिए बैकएंड कनेक्ट करें।"
+    "Demo tracker shown on this page. Connect the backend to sync confirmations.": "इस पृष्ठ पर डेमो ट्रैकर दिखाया जा रहा है। सिंक के लिए बैकएंड कनेक्ट करें।",
+    "Current care": "वर्तमान देखभाल",
+    "medicines · prescription · doctor · hospital": "दवाएँ · प्रिस्क्रिप्शन · डॉक्टर · अस्पताल",
+    "Current medicines": "वर्तमान दवाएँ",
+    "Prescription": "प्रिस्क्रिप्शन",
+    "Current doctor": "वर्तमान डॉक्टर",
+    "Hospital": "अस्पताल",
+    "Loading care details…": "देखभाल विवरण लोड हो रहा है…",
+    "Open larger map": "बड़ा मैप खोलें",
+    "Map showing the hospital near Kothrud, Pune": "Kothrud, Pune के पास अस्पताल दिखाता मैप",
+    "Demo care details. In the real app these follow the older adult's consent settings: only authorised people see medicines and prescription.": "डेमो देखभाल विवरण। असली ऐप में ये वरिष्ठ नागरिक की सहमति सेटिंग का पालन करते हैं: केवल अधिकृत लोग दवाएँ और प्रिस्क्रिप्शन देखते हैं।",
+    "08:00 · with breakfast": "08:00 · नाश्ते के साथ",
+    "13:00 · after lunch": "13:00 · दोपहर भोजन के बाद",
+    "Lunch medicine": "दोपहर की दवा",
+    "Prescribed by Dr. Nair, GP · Last prescription 12 Nov 2026": "Dr. Nair, GP द्वारा निर्धारित · आखिरी प्रिस्क्रिप्शन 12 नवंबर 2026",
+    "Showing demo care details on this page.": "इस पृष्ठ पर डेमो देखभाल विवरण दिखाए जा रहे हैं।",
+    "No doctor listing yet.": "अभी डॉक्टर सूची नहीं है।",
+    "No hospital listing yet.": "अभी अस्पताल सूची नहीं है।"
   };
 
   // Generated variants (step counts, tracked counts, day-dot titles).
