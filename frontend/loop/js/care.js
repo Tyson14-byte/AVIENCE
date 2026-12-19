@@ -13,6 +13,15 @@
 
   var LOCALITY = "Kothrud, Pune";
 
+  function isHi() {
+    return !!(window.LoopI18n && window.LoopI18n.lang() === "hi");
+  }
+  var KIND_HI = { pharmacy: "दवा", clinic: "डॉक्टर / क्लिनिक", hospital: "अस्पताल" };
+
+  function applyI18n() {
+    if (window.LoopI18n) window.LoopI18n.applyStatic();
+  }
+
   // Mirror of the backend's seeded demo snapshots (fallback-labelled).
   var FALLBACK = {
     pharmacy: [
@@ -102,6 +111,17 @@
     if (!el) return;
     var head = '<p class="care-status">' + esc(meta) + "</p>";
     if (!services.length) {
+      if (isHi()) {
+        el.innerHTML = head +
+          '<p class="care-empty">पास में ' + esc(KIND_HI[category] || category) +
+          " के लिए अभी तक कोई सूची नहीं मिली। " +
+          (category === "hospital"
+            ? "वास्तविक आपात स्थिति में अभी <strong>112</strong> या <strong>108</strong> कॉल करें।"
+            : "यदि यह तात्कालिक है, तो क्लिनिक को सीधे कॉल करें, या आपात स्थिति में 112 / 108।") +
+          "</p>";
+        applyI18n();
+        return;
+      }
       el.innerHTML = head +
         '<p class="care-empty">No listing returned for ' + esc(LABELS[category].short) +
         " near " + esc(LOCALITY) + ' yet. ' +
@@ -109,18 +129,19 @@
           ? "In a real emergency call <strong>112</strong> or <strong>108</strong> now."
           : "If this is urgent, call the clinic directly, or 112 / 108 in an emergency.") +
         "</p>";
+      applyI18n();
       return;
     }
     el.innerHTML = head + services.slice(0, 3).map(cardHtml).join("");
+    applyI18n();
   }
 
   function renderFallback(category, why) {
     var services = FALLBACK[category] || [];
-    renderServices(
-      category,
-      services,
-      why + " Showing the labelled demo snapshots instead. Connect the backend (Render) for live Olostep results."
-    );
+    var meta = isHi()
+      ? "लेबल वाले डेमो स्नैपशॉट दिखाए जा रहे हैं (बैकएंड कनेक्ट होने पर लाइव Olostep परिणाम मिलेगा)।"
+      : why + " Showing the labelled demo snapshots instead. Connect the backend (Render) for live Olostep results.";
+    renderServices(category, services, meta);
   }
 
   // Care buttons are silent by design: voice plays only during demo playback.
@@ -151,10 +172,18 @@
           renderFallback(category, "No live listing returned for " + label.short + " near " + LOCALITY + " yet.");
           return;
         }
-        var meta = data.fallback
-          ? "Olostep has no live key on the server yet. These are labelled demo snapshots (fallback), nothing fabricated."
-          : "Live Olostep results for " + LOCALITY + " · lookup logged (credits on the API panel).";
-        if (data.call_id) meta += " Call " + data.call_id + ".";
+        var meta;
+        if (isHi()) {
+          meta = data.fallback
+            ? "Olostep पर अभी कोई लाइव कुंजी नहीं है। ये लेबल वाले डेमो स्नैपशॉट हैं।"
+            : "आस-पास के लिए लाइव Olostep परिणाम · खोज दर्ज की गई।";
+          if (data.call_id) meta += " कॉल " + data.call_id + "।";
+        } else {
+          meta = data.fallback
+            ? "Olostep has no live key on the server yet. These are labelled demo snapshots (fallback), nothing fabricated."
+            : "Live Olostep results for " + LOCALITY + " · lookup logged (credits on the API panel).";
+          if (data.call_id) meta += " Call " + data.call_id + ".";
+        }
         renderServices(category, services, meta);
       })
       .catch(function () {

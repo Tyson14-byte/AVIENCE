@@ -49,7 +49,7 @@ window.LOOP_DATA = (function () {
     hours: "9–11am and 4–6pm. Please call before coming.",
     health: "Mild hypertension. Last BP 138/86 (Dr. Nair, 12 Nov).",
     meds: "Amlodipine 5 mg at 8am, prescribed by Dr. Nair.",
-    location: "Flat 3B, Rose Court. Spare key with Dev."
+    location: "Home address and spare-key holder, set by the older adult."
   };
 
   // Demo week health routine, one entry per day (Mon..Sun).

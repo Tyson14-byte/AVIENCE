@@ -103,6 +103,7 @@
     ex.innerHTML = entries.filter(function (e) { return e.kind === "exercise"; }).map(entryHtml).join("") +
       progressHtml("exercise");
     if (status && statusText) status.textContent = statusText;
+    if (window.LoopI18n) window.LoopI18n.applyStatic();
   }
 
   // Confirming is silent by design: voice plays only during demo playback.

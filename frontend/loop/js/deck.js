@@ -70,8 +70,9 @@
     if (prevBtn) prevBtn.disabled = index === 0;
     if (nextBtn) nextBtn.disabled = index === slides.length - 1;
     if (counter) {
-      counter.textContent = (index + 1) + " / " + slides.length + " · " +
-        (LABELS[slides[index].id] || "Slide");
+      var counterLabel = LABELS[slides[index].id] || "Slide";
+      if (window.LoopI18n) counterLabel = window.LoopI18n.t(counterLabel);
+      counter.textContent = (index + 1) + " / " + slides.length + " · " + counterLabel;
     }
     document.querySelectorAll(".nav-links a").forEach(function (a) {
       var href = a.getAttribute("href") || "";
@@ -219,6 +220,9 @@
     }, { passive: true });
 
     apply(true); // instant-position on first paint (deep-link hash)
+    if (window.LoopI18n) {
+      window.LoopI18n.onChange(function () { apply(false); });
+    }
   }
 
   window.LoopDeck = {

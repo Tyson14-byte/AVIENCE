@@ -45,12 +45,23 @@ window.LoopSound = (function () {
     return (lang === "hi" && line.hi) ? line.hi : line.text;
   }
 
+  var ACTOR_HINDI = {
+    loop: "Loop", system: "सिस्टम", rao: "वरिष्ठ नागरिक",
+    daughter: "प्रिया · बेटी", neighbour: "Dev · पड़ोसी",
+    nurse: "नर्स · क्लिनिक", doctor: "Dr. Nair · GP", friend: "Ravi · पारिवारिक मित्र"
+  };
+
   function speakerName(line) {
     var profile = PROFILES[line.speaker] || PROFILES.loop;
     var actors = (window.LOOP_DATA && window.LOOP_DATA.ACTORS) || {};
-    return line.voicemail
-      ? (actors[line.speaker] ? actors[line.speaker].name : profile.label) + " · voicemail"
-      : (actors[line.speaker] ? actors[line.speaker].name : profile.label);
+    var name;
+    if (lang === "hi" && ACTOR_HINDI[line.speaker]) {
+      name = ACTOR_HINDI[line.speaker];
+    } else {
+      name = actors[line.speaker] ? actors[line.speaker].name : profile.label;
+    }
+    if (line.voicemail) name += lang === "hi" ? " · वॉइसमेल" : " · voicemail";
+    return name;
   }
 
   function speechAvailable() {
@@ -68,19 +79,47 @@ window.LoopSound = (function () {
     window.speechSynthesis.addEventListener("voiceschanged", refreshVoices);
   }
 
+  // Score every voice so Hindi uses the best available voice on this
+  // device: Hindi language match, Google/Microsoft neural voices,
+  // cloud (non-local) voices and a gender match for the speaker.
+  function scoreVoice(v, speaker) {
+    var name = (v.name || "").toLowerCase();
+    var langId = (v.lang || "").toLowerCase().replace("_", "-");
+    var score = 0;
+    if (/^hi/.test(langId)) score += 50;
+    if (langId === "hi-in") score += 25;
+    if (name.indexOf("google") !== -1) score += 40;
+    if (name.indexOf("हिन्दी") !== -1 || name.indexOf("hindi") !== -1) score += 40;
+    if (name.indexOf("hemant") !== -1 || name.indexOf("madhur") !== -1) score += 35;
+    if (name.indexOf("neural") !== -1 || name.indexOf("online") !== -1 || name.indexOf("natural") !== -1) score += 25;
+    if (v.localService === false) score += 20;
+    var FEMALE_NAMES = ["swara", "heera", "kalpana", "lekha", "veena", "priya", "female", "zira", "samantha", "aria", "jenny"];
+    var MALE_NAMES = ["hemant", "arjun", "kabir", "madhav", "aakash", "male", "david", "daniel", "alex", "christopher"];
+    function anyHit(list) {
+      for (var i = 0; i < list.length; i++) {
+        if (name.indexOf(list[i]) !== -1) return true;
+      }
+      return false;
+    }
+    if (FEMALE_SPEAKERS[speaker]) {
+      if (anyHit(FEMALE_NAMES)) score += 30;
+      if (anyHit(MALE_NAMES)) score -= 30;
+    } else if (speaker === "rao" || speaker === "neighbour" || speaker === "doctor" || speaker === "friend") {
+      if (anyHit(MALE_NAMES)) score += 30;
+      if (anyHit(FEMALE_NAMES)) score -= 30;
+    }
+    return score;
+  }
+
   function pickVoice(speaker) {
+    if (!voices.length) refreshVoices();
     if (!voices.length) return null;
     if (lang === "hi") {
       var hiVoices = voices.filter(function (x) { return /^hi/i.test(x.lang || ""); });
       if (hiVoices.length) {
-        var list = FEMALE_SPEAKERS[speaker] ? FEMALE_HINTS : MALE_HINTS;
-        for (var h = 0; h < hiVoices.length; h++) {
-          var hn = (hiVoices[h].name || "").toLowerCase();
-          for (var k = 0; k < list.length; k++) {
-            if (hn.indexOf(list[k]) !== -1) return hiVoices[h];
-          }
-        }
-        return hiVoices[0];
+        return hiVoices.slice().sort(function (a, b) {
+          return scoreVoice(b, speaker) - scoreVoice(a, speaker);
+        })[0];
       }
     }
     var i, v;
@@ -313,9 +352,19 @@ window.LoopSound = (function () {
       });
     }
     var langBtn = document.getElementById("langBtn");
-    if (langBtn) {
+    if (langBtn && !window.LoopI18n) {
       langBtn.addEventListener("click", function () {
         setLang(lang === "hi" ? "en" : "hi");
+      });
+    }
+    if (window.LoopI18n) {
+      // Website language is the single source of truth for voice language.
+      lang = window.LoopI18n.getLang();
+      renderLang();
+      window.LoopI18n.onChange(function (l) {
+        lang = l;
+        stop();
+        renderLang();
       });
     }
     document.addEventListener("visibilitychange", function () {
@@ -345,6 +394,10 @@ window.LoopSound = (function () {
     estimateMs: estimateMs,
     setLang: setLang,
     getLang: function () { return lang; },
+    voiceFor: function (speaker) {
+      var v = pickVoice(speaker);
+      return v ? v.name + " | " + v.lang : null;
+    },
     clearUpdates: clearUpdates
   };
 })();

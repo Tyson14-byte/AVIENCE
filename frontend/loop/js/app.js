@@ -109,6 +109,7 @@
       window.LoopHealthTracker.setDay(STEPS[sim.mode][sim.current].day);
     }
     updateControls();
+    applyI18n();
   }
 
   function renderScrubber() {
@@ -130,9 +131,14 @@
         var cls = "scrub-dot";
         if (item.i === sim.current) cls += " active";
         else if (item.i < sim.current) cls += " done";
+        var stTitle = isHiApp()
+          ? ((D.TITLE_HINDI || {})[item.step.title] || item.step.title)
+          : item.step.title;
+        var stLabel = isHiApp()
+          ? "चरण " + (item.i + 1) + ": " + stTitle
+          : "Step " + (item.i + 1) + ": " + stTitle;
         return '<button class="' + cls + '" data-step="' + item.i + '" title="' +
-          esc(item.step.title) + '" aria-label="Step ' + (item.i + 1) + ": " +
-          esc(item.step.title) + '"><span></span></button>';
+          esc(stTitle) + '" aria-label="' + esc(stLabel) + '"><span></span></button>';
       }).join("");
       return '<div class="scrub-group"><span class="scrub-day">' + g.label +
         '</span><div class="scrub-dots">' + dots + "</div></div>";
@@ -316,10 +322,11 @@
       if (f.kind === "reason") cls += " tone-think";
       if (animate && i >= lastFeedCount) cls += " is-new";
       var think = f.kind === "reason" ? '<span class="think-tag">Loop reasoning</span>' : "";
+      var shownText = isHiApp() && D.FEED_HINDI ? (D.FEED_HINDI[f.text] || f.text) : f.text;
       return '<article class="' + cls + '"><time class="feed-time">' + esc(f.time) +
         '</time><div class="feed-main"><div class="feed-meta"><span class="feed-avatar">' +
         esc(actor.initials) + '</span><span class="feed-name">' + esc(actor.name) +
-        "</span></div>" + think + "<p>" + esc(f.text) + "</p></div></article>";
+        "</span></div>" + think + "<p>" + esc(shownText) + "</p></div></article>";
     }).join("");
 
     els.feed.innerHTML = items;
@@ -335,7 +342,7 @@
         value: s.missed === 0
           ? "No missed check-ins."
           : s.missed + " morning call" + (s.missed === 1 ? "" : "s") +
-            " missed this week. Last confirmed contact: Sunday 18:40."
+            " missed this week. Last confirmed contact: previous Sunday 18:40."
       },
       { id: "visits", label: "Visit status", value: s.visitLine },
       { id: "hours", label: "Visiting hours", value: D.FIELD_VALUES.hours },
@@ -388,11 +395,13 @@
     if (sim.mode === "chat") {
       els.roleMode.textContent = "no filter";
       els.rolePanel.innerHTML = chatRoleHtml(s);
+      applyI18n();
       return;
     }
 
     els.roleMode.textContent = "consent-filtered";
     els.rolePanel.innerHTML = loopRoleHtml(s);
+    applyI18n();
   }
 
   function loopRoleHtml(s) {
@@ -457,20 +466,35 @@
   function updateControls() {
     var steps = STEPS[sim.mode];
     var step = steps[sim.current];
-    els.stepCount.textContent = "Step " + (sim.current + 1) + " of " + steps.length;
-    els.stepTime.textContent = DAYS[step.day] + " " + step.time;
+    var HI_DAYS = ["सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि", "रवि"];
+    if (isHiApp()) {
+      els.stepCount.textContent = "चरण " + (sim.current + 1) + " / " + steps.length;
+      els.stepTime.textContent = HI_DAYS[step.day] + " " + step.time;
+    } else {
+      els.stepCount.textContent = "Step " + (sim.current + 1) + " of " + steps.length;
+      els.stepTime.textContent = DAYS[step.day] + " " + step.time;
+    }
     els.prevBtn.disabled = sim.current === 0;
     els.nextBtn.disabled = sim.current === steps.length - 1;
     els.playBtn.setAttribute("aria-pressed", sim.playing ? "true" : "false");
     els.playBtn.innerHTML = '<svg class="icon play-icon"><use href="#i-' +
       (sim.playing ? "pause" : "play") + '"/></svg><span>' +
-      (sim.playing ? "Pause" : "Play") + "</span>";
+      (isHiApp() ? (sim.playing ? "रोकें" : "चलाएँ") : (sim.playing ? "Pause" : "Play")) + "</span>";
+    applyI18n();
   }
 
   /* ---------- playback + narration ---------- */
 
   function sound() {
     return window.LoopSound || null;
+  }
+
+  function isHiApp() {
+    return !!(window.LoopI18n && window.LoopI18n.lang() === "hi");
+  }
+
+  function applyI18n() {
+    if (window.LoopI18n) window.LoopI18n.applyStatic();
   }
 
   function clearPlayExtras() {
@@ -697,6 +721,7 @@
 
     els.consentTable.innerHTML = head + body;
     updateConsentCount();
+    applyI18n();
   }
 
   function updateConsentCount() {
@@ -882,6 +907,12 @@
     cache();
     renderConsent();
     bind();
+    if (window.LoopI18n) {
+      window.LoopI18n.onChange(function () {
+        renderConsent();
+        render({ animate: false });
+      });
+    }
     render({ animate: false });
     initReveal();
     els.header.classList.toggle("scrolled", window.scrollY > 14);
