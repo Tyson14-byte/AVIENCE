@@ -1,18 +1,3 @@
-Both branches created `frontend/loop/js/i18n.js` with **different global names** (`window.LOOP_I18N` for the shop/guide/slides/3-language buttons, and `window.LoopI18n` for the demo/sound/care/tracker scripts).
-
-This resolved file keeps **both** `window.LOOP_I18N` and `window.LoopI18n` side by side, syncs them when you click **EN / हिं / मरा**, adds `[data-i18n], [data-i18n-html]` to `LoopI18n`'s skip selector so they never overwrite each other, and removes the duplicate keys in `TEXT`.
-
-Select all in GitHub's editor, paste this in, and click **Mark as resolved**.
-
-```javascript
-/* ============================================================
-   Loop — i18n (English · हिंदी · मराठी)
-   Provides both:
-   - window.LOOP_I18N (feat/b-console-ui: [data-i18n*], EN/HI/MR,
-     shop/guide/slides)
-   - window.LoopI18n  (main: text-node walker & listeners for
-     demo/sound/care/tracker)
-   ============================================================ */
 window.LOOP_I18N = (function () {
   "use strict";
 
@@ -939,5 +924,3 @@ window.LoopI18n = (function () {
     norm: norm
   };
 })();
-```
-
