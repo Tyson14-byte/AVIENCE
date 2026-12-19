@@ -97,7 +97,9 @@
 
   function init() {
     if (!document.getElementById("careMedicines")) return;
-    fetch("/api/care-details", { headers: { "X-Member-Id": ELDER_ID } })
+    var apiUrl = window.LOOP_API ? window.LOOP_API.url("/api/care-details") : "";
+    if (!apiUrl) { render(FALLBACK, false); return; }
+    fetch(apiUrl, { headers: { "X-Member-Id": ELDER_ID } })
       .then(function (resp) {
         if (!resp.ok) throw new Error("care-details " + resp.status);
         return resp.json();

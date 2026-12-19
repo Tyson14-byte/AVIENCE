@@ -710,7 +710,18 @@
   color: #e6efe9;
 }
 
-.care-card { margin-top: 14px; }
+#care-nearby .d-card {
+  background: var(--dark);
+  border: 1px solid rgba(14, 25, 22, 0.35);
+  border-radius: 20px;
+  padding: 24px;
+  color: var(--dark-text);
+  box-shadow: var(--shadow-1);
+}
+
+#care-nearby .d-card + .d-card { margin-top: 18px; }
+
+.care-nearby-card { margin-top: 14px; }
 
 .care-intro {
   font-size: 11px;

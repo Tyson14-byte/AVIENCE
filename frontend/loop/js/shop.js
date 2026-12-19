@@ -14,18 +14,7 @@
   MEDICINES.forEach(function (m) { byId[m.id] = m; });
 
   var STORAGE_KEY = "loop.consult.v1";
-  var API_BASE = (function () {
-    try {
-      var qs = new URLSearchParams(window.location.search);
-      var fromQuery = qs.get("api");
-      if (fromQuery) return fromQuery.replace(/\/$/, "");
-    } catch (e) { /* older browsers */ }
-    if (typeof window.LOOP_API_BASE === "string") return window.LOOP_API_BASE.replace(/\/$/, "");
-    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
-      return window.location.origin;
-    }
-    return "";
-  })();
+  var API_BASE = window.LOOP_API ? window.LOOP_API.base : "";
 
   var consult = loadConsult();
   var currentFilter = "all";

@@ -28,95 +28,6 @@
     taskFormOpen: false
   };
 
-  var audio = {
-    enabled: true,
-    ctx: null,
-    load: function () {
-      try { if (window.localStorage.getItem("loop.sound") === "off") this.enabled = false; }
-      catch (e) { /* ignore */ }
-    },
-    save: function () {
-      try { window.localStorage.setItem("loop.sound", this.enabled ? "on" : "off"); }
-      catch (e) { /* ignore */ }
-    },
-    unlock: function () {
-      if (!this.ctx) {
-        var C = window.AudioContext || window.webkitAudioContext;
-        if (!C) return null;
-        this.ctx = new C();
-      }
-      if (this.ctx.state === "suspended") this.ctx.resume();
-      return this.ctx;
-    },
-    tone: function (freq, delay, dur, gain, type) {
-      var ctx = this.ctx;
-      if (!ctx) return;
-      var osc = ctx.createOscillator();
-      var amp = ctx.createGain();
-      var start = ctx.currentTime + delay;
-      osc.type = type || "sine";
-      osc.frequency.value = freq;
-      amp.gain.setValueAtTime(0, start);
-      amp.gain.linearRampToValueAtTime(gain, start + 0.015);
-      amp.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-      osc.connect(amp);
-      amp.connect(ctx.destination);
-      osc.start(start);
-      osc.stop(start + dur + 0.03);
-    },
-    step: function (kind) {
-      if (!this.enabled || !this.unlock()) return;
-      if (kind === "resolve") {
-        this.tone(523.25, 0, 0.55, 0.05);
-        this.tone(659.25, 0.12, 0.55, 0.045);
-        this.tone(783.99, 0.24, 0.75, 0.04);
-      } else if (kind === "alert") {
-        this.tone(220, 0, 0.26, 0.045, "triangle");
-        this.tone(196, 0.15, 0.3, 0.035, "triangle");
-      } else {
-        this.tone(660, 0, 0.08, 0.03);
-        this.tone(880, 0.06, 0.11, 0.025);
-      }
-    },
-    toggle: function () {
-      this.enabled = !this.enabled;
-      this.save();
-      this.sync();
-      if (!this.enabled) {
-        this.stopSpeech();
-        if (window.LoopSound && typeof window.LoopSound.stop === "function") {
-          window.LoopSound.stop();
-        }
-      } else {
-        this.step("tick");
-      }
-    },
-    speak: function (text) {
-      if (!this.enabled || !text || !window.speechSynthesis) return;
-      try {
-        window.speechSynthesis.cancel();
-        var u = new SpeechSynthesisUtterance(text);
-        u.lang = "en-IN";
-        u.rate = 0.98;
-        u.pitch = 0.9;
-        u.volume = 0.9;
-        window.speechSynthesis.speak(u);
-      } catch (e) { /* speech not available */ }
-    },
-    stopSpeech: function () {
-      if (window.speechSynthesis) {
-        try { window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
-      }
-    },
-    sync: function () {
-      if (!els.soundBtn) return;
-      els.soundBtn.setAttribute("aria-pressed", this.enabled ? "true" : "false");
-      els.soundBtn.setAttribute("aria-label", this.enabled ? "Mute voice narration" : "Unmute voice narration");
-      els.soundBtn.innerHTML = '<svg class="icon"><use href="#i-' +
-        (this.enabled ? "sound-on" : "sound-off") + '"/></svg>';
-    }
-  };
-
   var lastFeedCount = 0;
   var els = {};
 
@@ -203,24 +114,7 @@
       window.LoopHealthTracker.setDay(STEPS[sim.mode][sim.current].day);
     }
     updateControls();
-    if (opts.animate && !sound()) {
-      stepSound(s);
-      if (sim.playing) audio.speak(voiceLine(s));
-    }
     applyI18n();
-  }
-
-  function stepSound(s) {
-    audio.step(s.resolved ? "resolve" : s.concern >= 3 ? "alert" : "tick");
-  }
-
-  function voiceLine(s) {
-    var step = STEPS[sim.mode][sim.current];
-    var line = "Mr Rao update. " + DAYS[step.day] + " " + step.time + ". " + step.title + ".";
-    if (s.reason) line += " " + s.reason;
-    if (s.resolved) line += " The loop is closed. A clinic visit was confirmed.";
-    else if (s.concern >= 3) line += " Concern level " + s.concern + ".";
-    return line;
   }
 
   function renderScrubber() {
@@ -771,7 +665,6 @@
     if (S) {
       scheduleNext(narrateCurrentStep());
     } else {
-      audio.speak(voiceLine(buildState()));
       sim.timer = window.setInterval(function () {
         var list = STEPS[sim.mode];
         if (sim.current >= list.length - 1) { pause(); return; }
@@ -783,7 +676,6 @@
 
   function pause() {
     sim.playing = false;
-    audio.stopSpeech();
     if (sim.timer) {
       window.clearTimeout(sim.timer);
       window.clearInterval(sim.timer);
@@ -827,7 +719,6 @@
   function setMode(mode) {
     if (!STEPS[mode]) return;
     pause();
-    audio.stopSpeech();
     clearPlayExtras();
     sim.mode = mode;
     sim.current = 0;
@@ -932,7 +823,6 @@
     els.nextBtn.addEventListener("click", nextStep);
     els.prevBtn.addEventListener("click", prevStep);
     els.restartBtn.addEventListener("click", restart);
-    els.soundBtn.addEventListener("click", function () { audio.toggle(); });
 
     els.tasksPanel.addEventListener("click", function (e) {
       if (e.target.closest("#taskAddBtn")) {
@@ -975,7 +865,6 @@
 
     document.addEventListener("loop:langchange", function () {
       updateControls();
-      audio.sync();
     });
 
     $$(".mode-btn").forEach(function (btn) {
@@ -1026,7 +915,7 @@
     // buttons play their own sounds and are excluded).
     document.addEventListener("click", function (e) {
       if (!e.target.closest) return;
-      if (e.target.closest("#playBtn, #nextBtn, #prevBtn, #restartBtn, #soundBtn, [data-step], .mode-btn, [data-care-category], .deck-arrow")) return;
+      if (e.target.closest("#playBtn, #nextBtn, #prevBtn, #restartBtn, #soundBtn, [data-step], .mode-btn, [data-care-category], .slide-controls button")) return;
       if (e.target.closest("button")) {
         var S = sound();
         if (S) S.click();
@@ -1054,9 +943,8 @@
         setMode("loop");
         var demo = document.getElementById("demo");
         var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (window.LoopDeck) {
-          // Slide horizontally to the demo slide, then play (with voices).
-          window.LoopDeck.goTo("demo");
+        if (window.LoopSlides && window.LoopSlides.isOn()) {
+          window.LoopSlides.goToId("demo", !reduced);
         } else if (demo) {
           demo.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
         }
@@ -1094,8 +982,6 @@
 
   function init() {
     cache();
-    audio.load();
-    audio.sync();
     renderConsent();
     bind();
     if (window.LoopI18n) {

@@ -354,7 +354,7 @@ window.LOOP_I18N = (function () {
 
   function load() {
     try {
-      var saved = window.localStorage.getItem(STORAGE_KEY);
+      var saved = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem("loop-lang");
       if (saved && DICT[saved]) return saved;
     } catch (e) { /* ignore */ }
     return "en";
@@ -403,7 +403,7 @@ window.LOOP_I18N = (function () {
     lang = next;
     save();
     if (window.LoopI18n && typeof window.LoopI18n.setLang === "function") {
-      window.LoopI18n.setLang(lang === "hi" ? "hi" : "en");
+      window.LoopI18n.setLang(lang);
     }
     apply();
     syncButtons();
@@ -418,7 +418,7 @@ window.LOOP_I18N = (function () {
 
   function init() {
     if (window.LoopI18n && typeof window.LoopI18n.setLang === "function") {
-      window.LoopI18n.setLang(lang === "hi" ? "hi" : "en");
+      window.LoopI18n.setLang(lang);
     }
     apply();
     syncButtons();
@@ -443,10 +443,11 @@ window.LOOP_I18N = (function () {
 window.LoopI18n = (function () {
   "use strict";
 
-  var STORAGE_KEY = "loop-lang";
+  var STORAGE_KEY = "loop.lang";
   var lang = "en";
   try {
-    lang = window.localStorage.getItem(STORAGE_KEY) === "hi" ? "hi" : "en";
+    var savedLang = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem("loop-lang");
+    lang = (savedLang === "hi" || savedLang === "mr") ? savedLang : "en";
   } catch (e) { /* default English */ }
 
   var listeners = [];
@@ -869,25 +870,13 @@ window.LoopI18n = (function () {
   }
 
   function setLang(v) {
-    lang = v === "hi" ? "hi" : "en";
+    lang = (v === "hi" || v === "mr") ? v : "en";
     try { window.localStorage.setItem(STORAGE_KEY, lang); } catch (e) { /* ignore */ }
     if (!window.LOOP_I18N) document.documentElement.lang = lang;
     listeners.forEach(function (fn) {
       try { fn(lang); } catch (e) { /* listener errors must not break switching */ }
     });
     applyStatic();
-    renderLangButton();
-  }
-
-  function renderLangButton() {
-    var btn = document.getElementById("langBtn");
-    if (!btn) return;
-    btn.setAttribute("aria-pressed", lang === "hi" ? "true" : "false");
-    btn.title = lang === "hi"
-      ? "भाषा: हिंदी। English के लिए क्लिक करें"
-      : "Narration language: English. Click for Hindi";
-    var label = btn.querySelector(".lang-label");
-    if (label) label.textContent = lang === "hi" ? "हिंदी" : "EN";
   }
 
   function toggle() {
@@ -899,12 +888,7 @@ window.LoopI18n = (function () {
   }
 
   function init() {
-    renderLangButton();
     if (lang === "hi") applyStatic();
-    var langBtn = document.getElementById("langBtn");
-    if (langBtn) {
-      langBtn.addEventListener("click", function () { toggle(); });
-    }
   }
 
   if (document.readyState === "loading") {

@@ -150,10 +150,15 @@
     var el = resultsEl();
     if (!el) return;
     var label = LABELS[category] || LABELS.pharmacy;
+    var apiUrl = window.LOOP_API ? window.LOOP_API.url("/api/care-graph/discover") : "";
+    if (!apiUrl) {
+      renderFallback(category, "Running in static demo mode (no live API connected).");
+      return;
+    }
     el.innerHTML = '<p class="care-status">Finding ' + esc(label.short) +
       " near " + esc(LOCALITY) + "…</p>";
 
-    fetch("/api/care-graph/discover", {
+    fetch(apiUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

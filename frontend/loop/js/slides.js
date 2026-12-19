@@ -61,6 +61,17 @@
     track.scrollTo({ left: slides[i].offsetLeft, behavior: smooth === false ? "auto" : "smooth" });
   }
 
+  function goToId(id, smooth) {
+    if (!track) return false;
+    var target = null;
+    try { target = document.getElementById(id); } catch (e) { return false; }
+    var i = slides.indexOf(target);
+    if (id === "top") i = 0;
+    if (i === -1) return false;
+    goTo(i, smooth);
+    return true;
+  }
+
   function update() {
     if (!slides.length) return;
     index = currentIndex();
@@ -101,6 +112,8 @@
 
     if (on) {
       collect();
+      // Ensure reveal-animated cards are visible inside horizontal snap slides.
+      $$(".reveal").forEach(function (el) { el.classList.add("in"); });
       window.setTimeout(function () {
         var hash = null;
         try { hash = window.location.hash ? document.querySelector(window.location.hash) : null; }
@@ -126,7 +139,7 @@
     wrap.innerHTML =
       '<button class="prev" type="button" id="slidePrev" aria-label="Previous section">' +
         '<svg class="icon"><use href="#i-arrow"/></svg></button>' +
-      '<span class="slide-counter" id="slideCounter">01 / 09</span>' +
+      '<span class="slide-counter" id="slideCounter">01 / ' + String(slides.length || 1).padStart(2, "0") + '</span>' +
       '<button class="next" type="button" id="slideNext" aria-label="Next section">' +
         '<svg class="icon"><use href="#i-arrow"/></svg></button>';
     document.body.appendChild(wrap);
@@ -188,6 +201,12 @@
     if (stored()) enable(true);
     update();
   }
+
+  window.LoopSlides = {
+    goToId: goToId,
+    isOn: isOn,
+    enable: enable
+  };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);

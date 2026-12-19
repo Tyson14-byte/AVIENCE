@@ -125,7 +125,11 @@
     }
     if (btn) { btn.disabled = true; btn.textContent = "Confirming…"; }
     if (!backendLive) { applyLocal(); return; }
-    fetch("/api/health-tracker/" + encodeURIComponent(entry.id) + "/check-in", {
+    var checkInUrl = window.LOOP_API
+      ? window.LOOP_API.url("/api/health-tracker/" + encodeURIComponent(entry.id) + "/check-in")
+      : "";
+    if (!checkInUrl) { applyLocal(); return; }
+    fetch(checkInUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Member-Id": ELDER_ID },
       body: JSON.stringify({})
@@ -157,7 +161,16 @@
       if (entry && entry.status !== "taken") markTaken(entry, btn);
     });
 
-    fetch("/api/health-tracker?member_id=" + ELDER_ID, {
+    var trackerUrl = window.LOOP_API
+      ? window.LOOP_API.url("/api/health-tracker?member_id=" + ELDER_ID)
+      : "";
+    if (!trackerUrl) {
+      entries = JSON.parse(JSON.stringify(FALLBACK));
+      backendLive = false;
+      render("Demo tracker shown on this page. Connect the backend to sync confirmations.");
+      return;
+    }
+    fetch(trackerUrl, {
       headers: { "X-Member-Id": ELDER_ID }
     })
       .then(function (resp) {

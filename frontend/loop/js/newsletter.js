@@ -20,8 +20,13 @@
         input.focus();
         return;
       }
+      var contactUrl = window.LOOP_API ? window.LOOP_API.url("/api/contact") : "";
+      if (!contactUrl) {
+        status.textContent = t("Demo page: connect the backend to subscribe for real.");
+        return;
+      }
       status.textContent = t("Subscribing…");
-      fetch("/api/contact", {
+      fetch(contactUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

@@ -11,10 +11,12 @@
 window.LoopSound = (function () {
   "use strict";
 
-  var STORAGE_KEY = "loop-sound";
+  var STORAGE_KEY = "loop.sound";
   var enabled = true;
   try {
-    enabled = window.localStorage.getItem(STORAGE_KEY) !== "off";
+    var savedSound = window.localStorage.getItem(STORAGE_KEY);
+    if (savedSound === null) savedSound = window.localStorage.getItem("loop-sound");
+    enabled = savedSound !== "off";
   } catch (e) { /* private mode: default on */ }
 
   var PROFILES = {
@@ -38,7 +40,8 @@ window.LoopSound = (function () {
   var voices = [];
   var lang = "en";
   try {
-    lang = window.localStorage.getItem("loop-lang") === "hi" ? "hi" : "en";
+    var savedLang = window.localStorage.getItem("loop.lang") || window.localStorage.getItem("loop-lang");
+    lang = (savedLang === "hi" || savedLang === "mr") ? savedLang : "en";
   } catch (e) { /* default English */ }
 
   function chosenText(line) {
@@ -114,7 +117,11 @@ window.LoopSound = (function () {
   function pickVoice(speaker) {
     if (!voices.length) refreshVoices();
     if (!voices.length) return null;
-    if (lang === "hi") {
+    if (lang === "mr") {
+      var mrVoices = voices.filter(function (x) { return /^mr/i.test(x.lang || ""); });
+      if (mrVoices.length) return mrVoices[0];
+    }
+    if (lang === "hi" || lang === "mr") {
       var hiVoices = voices.filter(function (x) { return /^hi/i.test(x.lang || ""); });
       if (hiVoices.length) {
         return hiVoices.slice().sort(function (a, b) {
@@ -167,40 +174,10 @@ window.LoopSound = (function () {
     if (cap) { cap.classList.remove("show"); cap.hidden = true; }
   }
 
-  /* ---------- WebAudio tones ---------- */
+  /* ---------- tones intentionally silent (voice only during playback) ---------- */
 
-  function ensureCtx() {
-    return null; // tones removed: only spoken narration during playback
-    try {
-      if (!ctx) {
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return null;
-        ctx = new AC();
-      }
-      if (ctx.state === "suspended") ctx.resume();
-      return ctx;
-    } catch (e) { return null; }
-  }
-
-  function tone(freq, durMs, type, gainVal, delayMs) {
-    return; // no UI tones anywhere; voice only while the demo plays
-    if (!enabled) return;
-    var ac = ensureCtx();
-    if (!ac) return;
-    try {
-      var t0 = ac.currentTime + (delayMs || 0) / 1000;
-      var osc = ac.createOscillator();
-      var gain = ac.createGain();
-      osc.type = type || "sine";
-      osc.frequency.setValueAtTime(freq, t0);
-      gain.gain.setValueAtTime(0.0001, t0);
-      gain.gain.exponentialRampToValueAtTime(gainVal || 0.04, t0 + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + durMs / 1000);
-      osc.connect(gain).connect(ac.destination);
-      osc.start(t0);
-      osc.stop(t0 + durMs / 1000 + 0.05);
-    } catch (e) { /* audio unavailable: stay silent */ }
-  }
+  function ensureCtx() { return null; }
+  function tone() { /* voice only during demo playback */ }
 
   function click() { tone(640, 55, "triangle", 0.035); }
   function tick() { tone(440, 45, "sine", 0.022); }
@@ -275,7 +252,7 @@ window.LoopSound = (function () {
     try {
       var profile = PROFILES[line.speaker] || PROFILES.loop;
       var u = new SpeechSynthesisUtterance(chosenText(line));
-      u.lang = lang === "hi" ? "hi-IN" : "en-IN";
+      u.lang = lang === "hi" ? "hi-IN" : lang === "mr" ? "mr-IN" : "en-IN";
       var voice = pickVoice(line.speaker);
       if (voice) u.voice = voice;
       u.rate = profile.rate;
@@ -326,45 +303,26 @@ window.LoopSound = (function () {
 
   function isEnabled() { return enabled; }
 
-  function renderLang() {
-    var btn = document.getElementById("langBtn");
-    if (!btn) return;
-    btn.setAttribute("aria-pressed", lang === "hi" ? "true" : "false");
-    btn.title = lang === "hi" ? "Narration language: Hindi. Click for English" : "Narration language: English. Click for Hindi";
-    var label = btn.querySelector(".lang-label");
-    if (label) label.textContent = lang === "hi" ? "हिंदी" : "EN";
-  }
-
   function setLang(v) {
-    lang = v === "hi" ? "hi" : "en";
-    try { window.localStorage.setItem("loop-lang", lang); } catch (e) { /* ignore */ }
+    lang = (v === "hi" || v === "mr") ? v : "en";
+    try { window.localStorage.setItem("loop.lang", lang); } catch (e) { /* ignore */ }
     stop();
-    renderLang();
   }
 
   function init() {
     renderToggle();
-    renderLang();
     var btn = document.getElementById("soundBtn");
     if (btn) {
       btn.addEventListener("click", function () {
         setEnabled(!enabled);
       });
     }
-    var langBtn = document.getElementById("langBtn");
-    if (langBtn && !window.LoopI18n) {
-      langBtn.addEventListener("click", function () {
-        setLang(lang === "hi" ? "en" : "hi");
-      });
-    }
     if (window.LoopI18n) {
       // Website language is the single source of truth for voice language.
       lang = window.LoopI18n.getLang();
-      renderLang();
       window.LoopI18n.onChange(function (l) {
         lang = l;
         stop();
-        renderLang();
       });
     }
     document.addEventListener("visibilitychange", function () {

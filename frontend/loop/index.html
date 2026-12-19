@@ -15,7 +15,6 @@
   <link rel="stylesheet" href="styles/slides.css">
   <link rel="stylesheet" href="styles/demo.css">
   <link rel="stylesheet" href="styles/responsive.css">
-  <link rel="stylesheet" href="styles/deck.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -606,13 +605,13 @@
             </div>
           </div>
           <div class="care-map">
-            <iframe title="Map showing the hospital near Kothrud, Pune" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=73.7400%2C18.4850%2C73.8300%2C18.5800&amp;layer=mapnik&amp;marker=18.5588%2C73.7785"></iframe>
+            <iframe title="Map showing the hospital near Kothrud, Pune" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.openstreetmap.org/export/embed.html?bbox=73.7400%2C18.4850%2C73.8300%2C18.5800&amp;layer=mapnik&amp;marker=18.5588%2C73.7785"></iframe>
             <p><a href="https://www.openstreetmap.org/search?query=Manipal%20Hospitals%20Baner%20Pune" target="_blank" rel="noopener">Open larger map</a></p>
           </div>
           <p class="care-status" id="careDetailsStatus">Demo care details. In the real app these follow the older adult's consent settings: only authorised people see medicines and prescription.</p>
         </section>
 
-        <section class="d-card care-card" aria-label="Find care nearby">
+        <section class="d-card care-nearby-card" aria-label="Find care nearby">
           <div class="d-card-head">
             <h3>Find care nearby</h3>
             <span class="mono subtle">Olostep-verified nearby</span>
@@ -934,10 +933,10 @@
   </div>
 
   <script src="js/i18n.js" defer></script>
+  <script src="js/api.js" defer></script>
   <script src="js/data.js" defer></script>
   <script src="js/shop-data.js" defer></script>
   <script src="js/sound.js" defer></script>
-  <script src="js/deck.js" defer></script>
   <script src="js/care.js" defer></script>
   <script src="js/health-tracker.js" defer></script>
   <script src="js/care-details.js" defer></script>
