@@ -79,7 +79,11 @@ window.LoopSound = (function () {
   }
   if (speechAvailable()) {
     refreshVoices();
-    window.speechSynthesis.addEventListener("voiceschanged", refreshVoices);
+    if (typeof window.speechSynthesis.addEventListener === "function") {
+      window.speechSynthesis.addEventListener("voiceschanged", refreshVoices);
+    } else if ("onvoiceschanged" in window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = refreshVoices;
+    }
   }
 
   // Score every voice so Hindi uses the best available voice on this
@@ -290,7 +294,7 @@ window.LoopSound = (function () {
     btn.setAttribute("aria-pressed", enabled ? "true" : "false");
     btn.setAttribute("aria-label", enabled ? "Mute voice narration" : "Unmute voice narration");
     btn.title = enabled ? "Voice on. Click to mute" : "Voice off. Click to unmute";
-    var use = btn.querySelector("use");
+    var use = btn.querySelector ? btn.querySelector("use") : null;
     if (use) use.setAttribute("href", enabled ? "#i-sound-on" : "#i-sound-off");
   }
 

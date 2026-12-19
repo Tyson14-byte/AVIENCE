@@ -148,6 +148,13 @@ def ensure_seed_snapshots(db: Session) -> int:
     return created
 
 
+def _safe_credits(val, default: int) -> int:
+    try:
+        return int(float(val)) if val is not None and not isinstance(val, bool) else default
+    except (TypeError, ValueError):
+        return default
+
+
 def discover(db: Session, category: str, locality: str) -> dict:
     started = time.time()
     query = f"{category} pharmacy services in {locality}".replace("pharmacy pharmacy", "pharmacy")
@@ -162,8 +169,9 @@ def discover(db: Session, category: str, locality: str) -> dict:
         try:
             resp = client.search(query, domains=allowlist.domains_for(category), limit=5)
             reported = resp.get("credits_consumed") or (resp.get("result") or {}).get("credits_consumed")
-            call.provider_credits_reported = reported
-            call.credits_charged = int(reported or 15)
+            charged = _safe_credits(reported, 15)
+            call.provider_credits_reported = charged if reported is not None else None
+            call.credits_charged = charged
             links = ((resp.get("result") or {}).get("links") or [])[:3]
             for link in links:
                 url = link.get("url") or ""
@@ -216,7 +224,7 @@ def scrape_url(db: Session, url: str) -> dict:
     try:
         resp = client.scrape(url)
         reported = resp.get("credits_consumed")
-        _log_call(db, "scrape", url, fallback=False, charged=int(reported or 1))
+        _log_call(db, "scrape", url, fallback=False, charged=_safe_credits(reported, 1))
         md = ((resp.get("result") or {}).get("markdown_content") or "")
         # store against the matching seeded service if any
         svc = db.scalars(select(Service).where(Service.fallback.is_(True))).first()

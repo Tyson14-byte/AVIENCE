@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import os
-from urllib.parse import urlparse
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
@@ -12,18 +11,16 @@ from .models import Base
 
 
 def _ensure_sqlite_parent(url: str) -> None:
-    # sqlite:///./data/saath.db fails with "unable to open database file"
-    # when ./data does not exist yet (fresh clone / fresh deploy).
-    parsed = urlparse(url)
-    path = parsed.path  # e.g. /./data/saath.db or /data/saath.db
-    if path and path not in ("/", "/:memory:"):
-        parent = os.path.dirname(path.lstrip("/"))
-        # Relative sqlite URLs are cwd-relative; the parsed path keeps the
-        # leading ./-style component, so rebuild from the raw URL body.
-        raw = url.split("sqlite:///", 1)[-1].split("?", 1)[0]
-        parent = os.path.dirname(raw)
-        if parent:
-            os.makedirs(parent, exist_ok=True)
+    # Only create parent directories for file-backed SQLite URLs.
+    # Running this for Postgres (postgresql://...) would try to mkdir a URL!
+    if not url.startswith("sqlite:///"):
+        return
+    raw = url.split("sqlite:///", 1)[-1].split("?", 1)[0]
+    if not raw or raw == ":memory:":
+        return
+    parent = os.path.dirname(raw)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
 
 
 def _engine():

@@ -269,7 +269,7 @@
   function checkAvailability(id, target) {
     var m = byId[id];
     var resultEl = target || els.result;
-    if (!m || resultEl.getAttribute("data-busy") === "1") return;
+    if (!m || !resultEl || resultEl.getAttribute("data-busy") === "1") return;
     resultEl.setAttribute("data-busy", "1");
     resultEl.innerHTML = '<span class="olostep-loading"><span class="spinner" aria-hidden="true"></span>' +
       esc(t("shop.checking", { name: m.name })) + '</span>';
@@ -420,6 +420,7 @@
 
   function init() {
     cache();
+    if (!els.grid || !els.drawer || !els.panel || !els.send) return;
     renderProducts();
     renderConsult();
     bind();

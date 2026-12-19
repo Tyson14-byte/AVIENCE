@@ -126,6 +126,13 @@ def _log_call(db: Session, op: str, text: str, *, fallback: bool,
     return row
 
 
+def _safe_int(val, default: int) -> int:
+    try:
+        return int(float(val)) if val is not None and not isinstance(val, bool) else default
+    except (TypeError, ValueError):
+        return default
+
+
 def _excerpt(markdown: str, limit: int = 420) -> str:
     text = re.sub(r"[#*`>\[\]()]", " ", markdown or "")
     return re.sub(r"\s+", " ", text).strip()[:limit]
@@ -159,8 +166,8 @@ def check(db: Session, medicine_id: str) -> dict:
         resp = client.search(query, domains=allowlist.domains_for("pharmacy"), limit=3)
         result = resp.get("result") or {}
         reported = resp.get("credits_consumed") or result.get("credits_consumed")
-        _log_call(db, "search", query, fallback=False,
-                  charged=int(reported or _CREDITS["search"]))
+        charged = _safe_int(reported, _CREDITS["search"])
+        _log_call(db, "search", query, fallback=False, charged=charged)
         for link in (result.get("links") or [])[:3]:
             url = link.get("url") or ""
             if not allowlist.is_allowed(url):
@@ -176,7 +183,7 @@ def check(db: Session, medicine_id: str) -> dict:
                     "medicine_id": med["id"], "name": med["name"], "checked_at": now,
                     "fallback": False, "source": "olostep", "source_url": url,
                     "excerpt": excerpt,
-                    "credits": int(reported or _CREDITS["search"]) + _CREDITS["scrape"],
+                    "credits": charged + _CREDITS["scrape"],
                 }
         return _snapshot(med, now, "no_readable_source")
     except OlostepError as exc:

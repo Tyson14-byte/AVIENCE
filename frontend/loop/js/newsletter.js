@@ -12,6 +12,7 @@
     if (!form) return;
     var input = document.getElementById("newsletterEmail");
     var status = document.getElementById("newsletterStatus");
+    if (!input || !status) return;
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var email = (input.value || "").trim();

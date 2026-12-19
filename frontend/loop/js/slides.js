@@ -47,6 +47,7 @@
   function isOn() { return root.classList.contains("slide-mode"); }
 
   function collect() {
+    if (!track) { slides = []; return; }
     slides = Array.prototype.slice.call(track.children).filter(function (el) {
       return el.matches("section, footer");
     });
@@ -72,7 +73,12 @@
   function goTo(i, smooth) {
     i = Math.max(0, Math.min(slides.length - 1, i));
     if (!slides[i]) return;
-    track.scrollTo({ left: slides[i].offsetLeft, behavior: smooth === false ? "auto" : "smooth" });
+    var left = slides[i].offsetLeft;
+    try {
+      track.scrollTo({ left: left, behavior: smooth === false ? "auto" : "smooth" });
+    } catch (e) {
+      track.scrollLeft = left;
+    }
   }
 
   function goToId(id, smooth) {
@@ -130,6 +136,7 @@
   }
 
   function enable(on) {
+    if (!track) return;
     var startAt = 0;
     if (on && !isOn()) startAt = nearestSection();
 

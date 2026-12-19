@@ -332,9 +332,13 @@ def demo_tamper(payload: dict | None = Body(default=None), request: Request = No
     _require_demo(request)
     payload = payload or {}
     seq = payload.get("seq")
-    if seq is None:
-        raise validation("seq is required")
-    entry = db.get(AuditEntry, int(seq))
+    if seq is None or isinstance(seq, bool):
+        raise validation("seq (integer) is required")
+    try:
+        seq_int = int(seq)
+    except (TypeError, ValueError):
+        raise validation("seq must be an integer")
+    entry = db.get(AuditEntry, seq_int)
     if entry is None:
         raise not_found("AuditEntry")
     entry.payload_hash = "0" * 64 if entry.payload_hash != "0" * 64 else "f" * 64
@@ -353,9 +357,9 @@ def session_switch(payload: dict | None = Body(default=None), request: Request =
     _require_demo(request)
     payload = payload or {}
     member_id = payload.get("member_id")
-    if not member_id:
+    if not isinstance(member_id, str) or not member_id.strip():
         raise validation("member_id is required")
-    member = db.get(Member, member_id)
+    member = db.get(Member, member_id.strip())
     if member is None:
         raise ApiError("UNAUTHENTICATED", "Unknown member", 401)
     resp = JSONResponse(content={"member": member_view(member)})
@@ -404,23 +408,28 @@ def create_commitment(payload: dict | None = Body(default=None),
                       db: Session = Depends(get_session)):
     payload = payload or {}
     for field in ("title", "owner_id", "due_at", "window_end_at"):
-        if not payload.get(field):
+        if not payload.get(field) or not isinstance(payload.get(field), str):
             raise validation(f"{field} is required")
     _member_or_404(db, payload["owner_id"])
     if payload.get("backup_id"):
+        if not isinstance(payload["backup_id"], str):
+            raise validation("backup_id must be a string")
         _member_or_404(db, payload["backup_id"])
     circle_id = payload.get("circle_id") or actor.circle_id
-    if db.get(Circle, circle_id) is None:
+    if not isinstance(circle_id, str) or db.get(Circle, circle_id) is None:
         raise not_found("Circle")
-    c = commitment_svc.create(
-        db, circle_id=circle_id, title=str(payload["title"]),
-        owner_id=payload["owner_id"], created_by=actor.id,
-        due_at=payload["due_at"], window_end_at=payload["window_end_at"],
-        backup_id=payload.get("backup_id"),
-        category=payload.get("category") or "visit",
-        urgent=bool(payload.get("urgent", False)),
-        schedule_label=payload.get("schedule_label") or "",
-        health_notes=payload.get("health_notes") or "")
+    try:
+        c = commitment_svc.create(
+            db, circle_id=circle_id, title=str(payload["title"]),
+            owner_id=payload["owner_id"], created_by=actor.id,
+            due_at=payload["due_at"], window_end_at=payload["window_end_at"],
+            backup_id=payload.get("backup_id"),
+            category=payload.get("category") or "visit",
+            urgent=bool(payload.get("urgent", False)),
+            schedule_label=payload.get("schedule_label") or "",
+            health_notes=payload.get("health_notes") or "")
+    except (ValueError, TypeError):
+        raise validation("due_at and window_end_at must be valid ISO-8601 timestamps")
     return commitment_svc.view(db, actor, c)
 
 

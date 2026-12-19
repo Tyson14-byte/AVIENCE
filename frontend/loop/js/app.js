@@ -733,6 +733,7 @@
   /* ---------- consent ---------- */
 
   function renderConsent() {
+    if (!els.consentTable) return;
     var head = "<thead><tr><th scope=\"col\">Shared data</th>" +
       D.PEOPLE.map(function (p) {
         return '<th scope="col"><div class="person-head"><span class="avatar xs">' +
@@ -766,7 +767,9 @@
         if (consent[p.id][f.id]) total++;
       });
     });
-    els.consentCount.innerHTML = "<strong>" + total + "</strong> of " + max + " permissions granted";
+    if (els.consentCount) {
+      els.consentCount.innerHTML = "<strong>" + total + "</strong> of " + max + " permissions granted";
+    }
   }
 
   function onConsentChange(e) {
@@ -936,12 +939,16 @@
 
     els.consentTable.addEventListener("change", onConsentChange);
 
+    var reducedMotion = function () {
+      return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    };
+
     $$("[data-start-demo]").forEach(function (el) {
       el.addEventListener("click", function (e) {
         e.preventDefault();
         setMode("loop");
         var demo = document.getElementById("demo");
-        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var reduced = reducedMotion();
         if (window.LoopSlides && window.LoopSlides.isOn()) {
           window.LoopSlides.goToId("demo", !reduced);
         } else if (demo) {
@@ -951,13 +958,15 @@
       });
     });
 
-    window.addEventListener("scroll", function () {
-      els.header.classList.toggle("scrolled", window.scrollY > 14);
-    }, { passive: true });
+    if (els.header) {
+      window.addEventListener("scroll", function () {
+        els.header.classList.toggle("scrolled", window.scrollY > 14);
+      }, { passive: true });
+    }
   }
 
   function initReveal() {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (!("IntersectionObserver" in window)) return;
 
     var targets = $$(
@@ -981,6 +990,7 @@
 
   function init() {
     cache();
+    if (!els.scrubber || !els.statusPanel || !els.consentTable || !els.playBtn) return;
     renderConsent();
     bind();
     if (window.LoopI18n) {
@@ -991,7 +1001,7 @@
     }
     render({ animate: false });
     initReveal();
-    els.header.classList.toggle("scrolled", window.scrollY > 14);
+    if (els.header) els.header.classList.toggle("scrolled", window.scrollY > 14);
   }
 
   if (document.readyState === "loading") {
