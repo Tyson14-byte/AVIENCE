@@ -5,7 +5,6 @@ from sqlalchemy.orm import Session
 
 from ..db.models import DemoState
 from ..timeutil import add_minutes
-from ..errors import not_found
 
 SEED_NOW = "2026-12-19T08:00:00+05:30"
 

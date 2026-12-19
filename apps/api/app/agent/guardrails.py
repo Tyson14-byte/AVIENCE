@@ -7,8 +7,6 @@ from __future__ import annotations
 
 import re
 
-from ..services import concerns as concerns_svc
-
 FORBIDDEN_TOOLS = {"complete_commitment", "check_in", "mark_complete", "set_completed"}
 MAX_STEPS = 8
 EMERGENCY = {"emergency_numbers": ["112", "108"],

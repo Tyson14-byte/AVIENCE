@@ -3,29 +3,73 @@ from __future__ import annotations
 
 import base64
 import os
+import secrets
 from functools import lru_cache
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+_DEFAULT_DEMO_CORS = (
+    "http://127.0.0.1:8000",
+    "http://localhost:8000",
+    "http://127.0.0.1:8765",
+    "http://localhost:8765",
+    "https://tyson14-byte.github.io",
+)
 
 
 def _get(name: str, default: str = "") -> str:
     return os.environ.get(name, default).strip()
 
 
+def _get_bool(name: str, default: bool = False) -> bool:
+    raw = os.environ.get(name)
+    if raw is None or not raw.strip():
+        return default
+    return raw.strip().lower() in ("1", "true", "yes")
+
+
 class Settings:
     """Read env at construction (not import) so tests/deploys can set it late."""
 
     def __init__(self) -> None:
-        self.database_url: str = _get("DATABASE_URL", "sqlite:///./data/saath.db")
+        self.demo_mode: bool = _get_bool("DEMO_MODE", False)
+        self.database_url: str = _get("DATABASE_URL", "sqlite:///./data/avience.db")
         self.olostep_api_key: str = _get("OLOSTEP_API_KEY")
         self.olostep_base_url: str = _get("OLOSTEP_BASE_URL", "https://api.olostep.com/v1")
-        self.olostep_webhook_token: str = _get("OLOSTEP_WEBHOOK_TOKEN", "demo-webhook-token")
+
+        # Never fall back to a public webhook token outside demo mode.
+        webhook_env = _get("OLOSTEP_WEBHOOK_TOKEN")
+        self.olostep_webhook_token: str = webhook_env or ("demo-webhook-token" if self.demo_mode else "")
+
         self.audit_private_key_b64: str = _get("AUDIT_PRIVATE_KEY_B64") or _get("AUDIT_PRIVATE_KEY")
         self.audit_public_key_pem: str = _get("AUDIT_PUBLIC_KEY")
-        self.session_secret: str = _get("SESSION_SECRET", "dev-only-change-me-saath-session-secret")
-        self.demo_mode: bool = _get("DEMO_MODE", "true").lower() in ("1", "true", "yes")
+
+        # Never fall back to a hardcoded session secret; fail fast outside demo mode.
+        session_env = _get("SESSION_SECRET")
+        if session_env:
+            self.session_secret: str = session_env
+        elif self.demo_mode:
+            self.session_secret = secrets.token_hex(32)
+        else:
+            raise RuntimeError("SESSION_SECRET is required outside demo mode")
+
+        # Optional token protecting /api/demo/* when DEMO_MODE=true on a public host.
+        self.demo_admin_token: str = _get("DEMO_ADMIN_TOKEN")
+
+        # Explicit CORS origin allowlist (empty = same-origin only outside demo mode).
+        cors_raw = _get("CORS_ORIGINS")
+        if cors_raw:
+            self.cors_origins: list[str] = [o.strip().rstrip("/") for o in cors_raw.split(",") if o.strip() and o.strip() != "*"]
+        elif self.demo_mode:
+            self.cors_origins = list(_DEFAULT_DEMO_CORS)
+        else:
+            self.cors_origins = []
+
+        # Only trust X-Forwarded-For when explicitly deployed behind a reverse proxy.
+        self.trust_proxy_headers: bool = _get_bool("TRUST_PROXY_HEADERS", False)
+
         self.tz: str = _get("TZ", "Asia/Kolkata")
-        self.scheduler_enabled: bool = _get("SCHEDULER_ENABLED", "true").lower() in ("1", "true", "yes")
+        self.scheduler_enabled: bool = _get_bool("SCHEDULER_ENABLED", True)
         self.port: int = int(_get("PORT", "8000") or "8000")
 
     @property

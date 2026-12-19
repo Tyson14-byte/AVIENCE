@@ -19,7 +19,7 @@ from pathlib import Path
 from fastapi import Body, Depends, FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, PlainTextResponse, Response
+from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -42,7 +42,7 @@ from .services import concerns as concerns_svc
 from .services import consent as consent_svc
 from .services import demo_clock
 
-log = logging.getLogger("saath.api")
+log = logging.getLogger("avience.api")
 settings = get_settings()
 
 # --------------------------------------------------------------------------
@@ -70,12 +70,13 @@ async def lifespan(app: FastAPI):
                 pass
 
 
-app = FastAPI(title="AVIENCE — Saath API", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="AVIENCE — Loop API", version="1.0.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=settings.cors_origins,
+    allow_credentials=bool(settings.cors_origins),
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "X-Member-Id", "X-Webhook-Token", "X-Demo-Token", "Authorization"],
 )
 
 # --------------------------------------------------------------------------
@@ -142,8 +143,9 @@ def get_session():
 
 
 def _resolve_member(db: Session, header_id: str | None, cookie_id: str | None) -> Member | None:
-    # Header wins over cookie (contract).
-    member_id = header_id or cookie_id
+    # Unsigned X-Member-Id header is only accepted in explicit DEMO_MODE.
+    # Outside demo mode, only the HMAC-signed HttpOnly cookie is trusted.
+    member_id = (header_id or cookie_id) if settings.demo_mode else cookie_id
     if not member_id:
         return None
     member = db.get(Member, member_id)
@@ -182,9 +184,13 @@ def _parse_bool(v: str | None) -> bool | None:
     return None
 
 
-def _require_demo() -> None:
+def _require_demo(request: Request | None = None) -> None:
     if not settings.demo_mode:
         raise forbidden("Demo endpoints are disabled outside demo mode")
+    if settings.demo_admin_token:
+        presented = request.headers.get("x-demo-token", "") if request else ""
+        if not presented or not hmac.compare_digest(presented, settings.demo_admin_token):
+            raise forbidden("Valid X-Demo-Token is required for demo admin endpoints")
 
 
 # --------------------------------------------------------------------------
@@ -291,7 +297,7 @@ def health(db: Session = Depends(get_session)):
 
 @app.get("/api")
 def api_root():
-    return {"status": "ok", "service": "saath-api", "docs": "/docs"}
+    return {"status": "ok", "service": "avience-api", "docs": "/docs"}
 
 
 @app.get("/api/demo/state")
@@ -301,8 +307,8 @@ def demo_state(db: Session = Depends(get_session)):
 
 
 @app.post("/api/demo/advance")
-def demo_advance(payload: dict | None = Body(default=None), db: Session = Depends(get_session)):
-    _require_demo()
+def demo_advance(payload: dict | None = Body(default=None), request: Request = None, db: Session = Depends(get_session)):
+    _require_demo(request)
     payload = payload or {}
     minutes = payload.get("minutes")
     if minutes is None or isinstance(minutes, bool) or not isinstance(minutes, (int, float)):
@@ -314,16 +320,16 @@ def demo_advance(payload: dict | None = Body(default=None), db: Session = Depend
 
 
 @app.post("/api/demo/reset")
-def demo_reset(db: Session = Depends(get_session)):
-    _require_demo()
+def demo_reset(request: Request = None, db: Session = Depends(get_session)):
+    _require_demo(request)
     db.close()  # release the connection before drop/recreate
     counts = seed_mod.reseed()
     return {"reset": True, "simulated_now": demo_clock.SEED_NOW, "counts": counts}
 
 
 @app.post("/api/demo/tamper-audit")
-def demo_tamper(payload: dict | None = Body(default=None), db: Session = Depends(get_session)):
-    _require_demo()
+def demo_tamper(payload: dict | None = Body(default=None), request: Request = None, db: Session = Depends(get_session)):
+    _require_demo(request)
     payload = payload or {}
     seq = payload.get("seq")
     if seq is None:
@@ -344,6 +350,7 @@ def demo_tamper(payload: dict | None = Body(default=None), db: Session = Depends
 
 @app.post("/api/session/switch")
 def session_switch(payload: dict | None = Body(default=None), request: Request = None, db: Session = Depends(get_session)):
+    _require_demo(request)
     payload = payload or {}
     member_id = payload.get("member_id")
     if not member_id:
@@ -430,7 +437,7 @@ def get_commitment(commitment_id: str, view: str | None = None,
                    actor: Member = Depends(require_actor),
                    db: Session = Depends(get_session)):
     c = commitment_svc.get_or_404(db, commitment_id)
-    return commitment_svc.view(db, actor, c)
+    return commitment_svc.view(db, actor, c, include_care=(view == "care"))
 
 
 def _transition(commitment_id: str, action: str, payload: dict | None,
@@ -783,11 +790,14 @@ def check_monitor(monitor_id: str, payload: dict | None = Body(default=None),
 def olostep_webhook(token: str | None = None, request: Request = None,
                     payload: dict | None = Body(default=None),
                     db: Session = Depends(get_session)):
+    expected = settings.olostep_webhook_token
+    if not expected:
+        raise ApiError("WEBHOOK_BAD_TOKEN", "Webhook token is not configured", 401)
     presented = token or (request.headers.get("x-webhook-token") if request else None) or ""
     auth = request.headers.get("authorization", "") if request else ""
     if auth.lower().startswith("bearer "):
         presented = presented or auth[7:].strip()
-    if not presented or not hmac.compare_digest(str(presented), settings.olostep_webhook_token):
+    if not presented or not hmac.compare_digest(str(presented), expected):
         raise ApiError("WEBHOOK_BAD_TOKEN", "Bad webhook token", 401)
     return care_graph.handle_webhook(db, payload or {})
 
@@ -960,21 +970,45 @@ def export_audit(actor: Member = Depends(require_actor),
 # --------------------------------------------------------------------------
 
 _contact_hits: dict[str, list[float]] = {}
+_CONTACT_WINDOW_SEC = 60.0
+_CONTACT_MAX_HITS = 5
+_CONTACT_MAX_KEYS = 2048
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def _client_ip(request: Request | None) -> str:
+    if request is None:
+        return "unknown"
+    if settings.trust_proxy_headers:
+        forwarded = request.headers.get("x-forwarded-for", "")
+        if forwarded:
+            # Rightmost hop is appended by our reverse proxy (not client-spoofable).
+            parts = [p.strip() for p in forwarded.split(",") if p.strip()]
+            if parts:
+                return parts[-1]
+    return request.client.host if request.client else "unknown"
+
+
+def _prune_contact_hits(now: float) -> None:
+    stale = [k for k, ts in _contact_hits.items() if not ts or now - ts[-1] >= _CONTACT_WINDOW_SEC]
+    for k in stale:
+        _contact_hits.pop(k, None)
+    if len(_contact_hits) > _CONTACT_MAX_KEYS:
+        # Evict oldest keys first to keep memory strictly bounded.
+        oldest = sorted(_contact_hits.items(), key=lambda kv: kv[1][-1])
+        for k, _ in oldest[: len(_contact_hits) - _CONTACT_MAX_KEYS]:
+            _contact_hits.pop(k, None)
 
 
 @app.post("/api/contact")
 def contact(payload: dict | None = Body(default=None), request: Request = None,
             db: Session = Depends(get_session)):
     payload = payload or {}
-    ip = "unknown"
-    if request is not None:
-        forwarded = request.headers.get("x-forwarded-for", "")
-        ip = forwarded.split(",")[0].strip() if forwarded else (
-            request.client.host if request.client else "unknown")
+    ip = _client_ip(request)
     now = time.monotonic()
-    hits = [t for t in _contact_hits.get(ip, []) if now - t < 60]
-    if len(hits) >= 5:
+    _prune_contact_hits(now)
+    hits = [t for t in _contact_hits.get(ip, []) if now - t < _CONTACT_WINDOW_SEC]
+    if len(hits) >= _CONTACT_MAX_HITS:
         raise ApiError("RATE_LIMITED", "Too many contact submissions", 429)
     hits.append(now)
     _contact_hits[ip] = hits
@@ -1001,8 +1035,12 @@ def contact(payload: dict | None = Body(default=None), request: Request = None,
 async def websocket_endpoint(ws: WebSocket):
     db = SessionLocal()
     try:
-        header_id = ws.headers.get("x-member-id")
-        member_id = ws.query_params.get("member_id") or header_id or _verify_cookie(ws.cookies.get("saath_actor"))
+        cookie_id = _verify_cookie(ws.cookies.get("saath_actor"))
+        if settings.demo_mode:
+            header_id = ws.headers.get("x-member-id")
+            member_id = ws.query_params.get("member_id") or header_id or cookie_id
+        else:
+            member_id = cookie_id
         member = db.get(Member, member_id) if member_id else None
     finally:
         db.close()

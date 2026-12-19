@@ -8,8 +8,8 @@ COPY apps ./apps
 COPY frontend ./frontend
 COPY keys ./keys
 
-ENV DEMO_MODE=true \
-    DATABASE_URL=sqlite:///./data/saath.db \
+ENV DEMO_MODE=false \
+    DATABASE_URL=sqlite:///./data/avience.db \
     PORT=8000
 EXPOSE 8000
 

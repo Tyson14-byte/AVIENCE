@@ -159,17 +159,24 @@ def list_commitments(db: Session, circle_id: str | None = None,
     return list(db.scalars(q).all())
 
 
-def view(db: Session, actor: Member, c: Commitment) -> dict:
-    """Consent-filtered view for an actor. Health never leaks without scope."""
+def view(db: Session, actor: Member, c: Commitment, *, include_care: bool = False) -> dict:
+    """Consent-filtered view for an actor.
+
+    Per docs/api-contract.md, health fields (`health_notes`, `category_detail`)
+    are NEVER included in base commitment responses — they appear only when
+    `include_care=True` (`?view=care`) AND the actor holds `health` scope.
+    """
     from . import consent as consent_svc
 
-    full = {
+    base = {
         "id": c.id, "circle_id": c.circle_id, "title": c.title, "category": c.category,
         "owner_id": c.owner_id, "backup_id": c.backup_id, "state": c.state,
         "due_at": c.due_at, "window_end_at": c.window_end_at, "urgent": c.urgent,
-        "schedule_label": c.schedule_label, "health_notes": c.health_notes,
-        "category_detail": c.health_notes,
+        "schedule_label": c.schedule_label,
         "completed_by": c.completed_by, "completed_at": c.completed_at, "late": c.late,
         "created_by": c.created_by,
     }
-    return consent_svc.filter_fields(db, actor, full)
+    if include_care:
+        base["health_notes"] = c.health_notes
+        base["category_detail"] = c.health_notes
+    return consent_svc.filter_fields(db, actor, base)

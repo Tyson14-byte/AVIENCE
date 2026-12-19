@@ -5,7 +5,7 @@ operation order make the audit entry_hash sequence identical on every reset.
 """
 from __future__ import annotations
 
-from sqlalchemy import func, select
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from .db.engine import SessionLocal, create_tables, init_db

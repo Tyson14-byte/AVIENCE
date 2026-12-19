@@ -11,7 +11,7 @@ import logging
 
 from sqlalchemy.orm import Session
 
-log = logging.getLogger("saath.jobs")
+log = logging.getLogger("avience.jobs")
 
 
 def reminder_job(db: Session) -> list[str]:
@@ -41,7 +41,6 @@ def escalation_job(db: Session) -> list[str]:
 
 def consent_expiry_job(db: Session) -> list[str]:
     from ..services import consent as consent_svc
-    from ..services import demo_clock
     from ..db.models import Member
 
     elder = db.query(Member).filter(Member.role == "elder").first()
@@ -121,7 +120,7 @@ def start_scheduler(session_factory) -> object | None:
         finally:
             db.close()
 
-    sched.add_job(_tick, "interval", seconds=5, id="saath_tick", coalesce=True,
+    sched.add_job(_tick, "interval", seconds=5, id="avience_tick", coalesce=True,
                   max_instances=1)
     sched.start()
     return sched

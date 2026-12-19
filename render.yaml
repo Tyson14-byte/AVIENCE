@@ -1,6 +1,8 @@
-# Render Blueprint — one-click deploy of the full AVIENCE app
+# Render Blueprint — deploy the full AVIENCE app
 # (FastAPI backend serving the Loop frontend at /).
-# Connect this repo at https://dashboard.render.com/blueprints
+# NOTE: Render's free tier uses an ephemeral disk — SQLite resets on every
+# restart/deploy. For persistent data, attach a Render Postgres database and
+# set DATABASE_URL to its connection string (or use a paid persistent disk).
 services:
   - type: web
     name: avience
@@ -12,15 +14,24 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.7
+      # Keep DEMO_MODE=false on public deployments (disables /api/demo/* resets,
+      # unsigned X-Member-Id header auth, and role-switch impersonation).
       - key: DEMO_MODE
-        value: "true"
+        value: "false"
       - key: DATABASE_URL
-        value: sqlite:///./data/saath.db
+        value: sqlite:///./data/avience.db
       - key: SCHEDULER_ENABLED
+        value: "true"
+      - key: TRUST_PROXY_HEADERS
         value: "true"
       - key: SESSION_SECRET
         generateValue: true
+      - key: AUDIT_PRIVATE_KEY_B64
+        sync: false
       - key: OLOSTEP_API_KEY
         sync: false
       - key: OLOSTEP_WEBHOOK_TOKEN
-        value: demo-webhook-token
+        generateValue: true
+      # Comma-separated allowed origins (leave blank for same-origin only).
+      - key: CORS_ORIGINS
+        value: ""
