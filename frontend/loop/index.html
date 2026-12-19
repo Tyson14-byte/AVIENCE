@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="styles/sections.css">
   <link rel="stylesheet" href="styles/demo.css">
   <link rel="stylesheet" href="styles/responsive.css">
+  <link rel="stylesheet" href="styles/deck.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -41,6 +42,8 @@
     <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="17" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="19" cy="17" r="2"/><path d="M6.7 15.4l3.6-6.3M13.7 9.1l3.6 6.3M7 17h10"/></symbol>
     <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M16 7l3 3M14 9l2 2"/></symbol>
     <symbol id="i-clipboard" viewBox="0 0 24 24"><path d="M9 4h6v3H9z"/><path d="M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3"/><path d="M8 12h8M8 16h5"/></symbol>
+    <symbol id="i-sound-on" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></symbol>
+    <symbol id="i-sound-off" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
   </svg>
 
   <header class="site-header" id="top">
@@ -288,6 +291,9 @@
             <button id="nextBtn" class="tool-btn" aria-label="Next step" title="Next">
               <svg class="icon"><use href="#i-next"/></svg>
             </button>
+            <button id="soundBtn" class="tool-btn" type="button" aria-pressed="true" aria-label="Mute narration and sounds" title="Sound on — click to mute">
+              <svg class="icon"><use href="#i-sound-on"/></svg>
+            </button>
           </div>
           <div class="step-readout" aria-live="polite">
             <span id="stepCount">Step 1 of 12</span>
@@ -296,6 +302,11 @@
         </div>
 
         <div class="scrubber" id="scrubber" aria-label="Timeline"></div>
+
+        <div class="narr-caption" id="narrCaption" hidden role="status" aria-live="polite">
+          <span class="narr-speaker" id="narrSpeaker">Loop</span>
+          <span class="narr-text" id="narrText"></span>
+        </div>
 
         <div class="demo-grid demo-grid-top">
           <section class="d-card" id="statusPanel" aria-label="Concern status"></section>
@@ -326,6 +337,33 @@
             <div class="role-panel" id="rolePanel" role="tabpanel" aria-live="polite"></div>
           </section>
         </div>
+
+        <section class="d-card care-card" aria-label="Find care near Mr Rao">
+          <div class="d-card-head">
+            <h3>Find care near Mr Rao</h3>
+            <span class="mono subtle">Olostep-verified nearby</span>
+          </div>
+          <p class="care-intro">
+            If he does not respond, Loop looks up a nearby <strong>pharmacy</strong> (medicine),
+            <strong>doctor / clinic</strong>, or <strong>hospital</strong> and shares it with the
+            neighbour, daughter and coordinator — public details only, never his health notes.
+            In a real emergency call <strong>112</strong> or <strong>108</strong> now.
+          </p>
+          <div class="care-actions">
+            <button type="button" class="care-btn" data-care-category="pharmacy">
+              <svg class="icon"><use href="#i-pill"/></svg><span>Medicine · pharmacy</span>
+            </button>
+            <button type="button" class="care-btn" data-care-category="clinic">
+              <svg class="icon"><use href="#i-heart"/></svg><span>Doctor · clinic</span>
+            </button>
+            <button type="button" class="care-btn" data-care-category="hospital">
+              <svg class="icon"><use href="#i-alert"/></svg><span>Emergency · hospital</span>
+            </button>
+          </div>
+          <div class="care-results" id="careResults" aria-live="polite">
+            <p class="care-empty">Nothing searched yet — this panel spends no Olostep credits until a button is pressed.</p>
+          </div>
+        </section>
 
         <p class="demo-note">
           <svg class="icon"><use href="#i-eye"/></svg>
@@ -602,6 +640,9 @@
   </footer>
 
   <script src="js/data.js" defer></script>
+  <script src="js/sound.js" defer></script>
+  <script src="js/deck.js" defer></script>
+  <script src="js/care.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>
 </html>

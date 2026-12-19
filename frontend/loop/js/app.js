@@ -396,31 +396,111 @@
       (sim.playing ? "Pause" : "Play") + "</span>";
   }
 
-  /* ---------- playback ---------- */
+  /* ---------- playback + narration ---------- */
 
-  function play() {
-    if (sim.playing) { pause(); return; }
+  function sound() {
+    return window.LoopSound || null;
+  }
+
+  // Spoken lines for the current step: Loop narrates, Mr Rao leaves
+  // voicemails, Loop assigns each task aloud, and the people speak
+  // their own feed lines in their own voices (see js/sound.js).
+  // Ordering puts essential lines first; system summaries last.
+  function narrateCurrentStep() {
+    var S = sound();
     var steps = STEPS[sim.mode];
-    if (sim.current >= steps.length - 1) {
-      sim.current = 0;
-      render({ animate: false });
+    var step = steps[sim.current];
+    if (!S || !step) return 2600;
+
+    var prevMissed = sim.current > 0 ? (steps[sim.current - 1].missed || 0) : 0;
+    var head = [{ speaker: "loop", text: DAYS[step.day] + " " + step.time + ". " + step.title + "." }];
+    var voicemail = [];
+    if (sim.mode === "loop" && step.missed >= 1 && prevMissed === 0) {
+      // The missed call left a voicemail from Mr Rao himself.
+      voicemail.push({ beep: true });
+      voicemail.push({
+        speaker: "rao", voicemail: true,
+        text: "Hello... this is Mr Rao. I missed your morning call. I am alright — just a little unsteady today. Please do not worry, I will call back."
+      });
     }
-    sim.playing = true;
-    updateControls();
-    sim.timer = window.setInterval(function () {
+    var assigns = [];
+    (step.tasks || []).forEach(function (t) {
+      if (t.owner) {
+        assigns.push({
+          speaker: "loop",
+          text: "Task assigned: " + t.title + ", to " + t.owner +
+            (t.due ? ", due " + t.due : "") + ". Please reply yes or no."
+        });
+      }
+    });
+    var people = [];
+    var loops = [];
+    var systems = [];
+    (step.feed || []).forEach(function (f) {
+      var line = { speaker: f.actor, text: f.text };
+      if (f.actor === "loop") loops.push(line);
+      else if (f.actor === "system") systems.push(line);
+      else people.push(line);
+    });
+    var tail = [];
+    if (sim.mode === "loop" && step.resolved) {
+      tail.push({ speaker: "loop", text: "Loop closed." });
+      tail.push({ beep: true });
+      tail.push({
+        speaker: "rao", voicemail: true,
+        text: "Thank you... the nurse has been to see me. I am alright now. Please tell Priya not to worry."
+      });
+    }
+
+    if (step.alert && step.alert.resolved) S.chime();
+    else if (step.alert) S.alertTone();
+    else S.tick();
+
+    return S.narrate(head.concat(voicemail, assigns, people, loops, tail, systems));
+  }
+
+  function scheduleNext(narrateMs) {
+    if (sim.timer) {
+      window.clearTimeout(sim.timer);
+      window.clearInterval(sim.timer);
+      sim.timer = null;
+    }
+    var wait = Math.max(2600, Math.min(12000, (narrateMs || 2600) + 500));
+    sim.timer = window.setTimeout(function () {
+      sim.timer = null;
+      if (!sim.playing) return;
       var list = STEPS[sim.mode];
       if (sim.current >= list.length - 1) { pause(); return; }
       sim.current++;
       render({ animate: true });
-    }, 2600);
+      scheduleNext(narrateCurrentStep());
+    }, wait);
+  }
+
+  function play() {
+    if (sim.playing) { pause(); return; }
+    var S = sound();
+    if (S) S.unlock();
+    var steps = STEPS[sim.mode];
+    if (sim.current >= steps.length - 1) {
+      sim.current = 0;
+      lastFeedCount = 0;
+      render({ animate: false });
+    }
+    sim.playing = true;
+    updateControls();
+    scheduleNext(narrateCurrentStep());
   }
 
   function pause() {
     sim.playing = false;
     if (sim.timer) {
+      window.clearTimeout(sim.timer);
       window.clearInterval(sim.timer);
       sim.timer = null;
     }
+    var S = sound();
+    if (S) S.stop();
     updateControls();
   }
 
@@ -430,6 +510,7 @@
     if (sim.current < steps.length - 1) {
       sim.current++;
       render({ animate: true });
+      narrateCurrentStep();
     }
   }
 
@@ -438,6 +519,8 @@
     if (sim.current > 0) {
       sim.current--;
       render({ animate: false });
+      var S = sound();
+      if (S) S.click();
     }
   }
 
@@ -446,6 +529,8 @@
     sim.current = 0;
     lastFeedCount = 0;
     render({ animate: false });
+    var S = sound();
+    if (S) S.click();
   }
 
   function setMode(mode) {
@@ -518,6 +603,8 @@
 
     updateConsentCount();
     renderRole(buildState());
+    var S = sound();
+    if (S) S.click();
   }
 
   /* ---------- init ---------- */
@@ -552,6 +639,8 @@
     $$(".mode-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
         setMode(btn.getAttribute("data-mode"));
+        var S = sound();
+        if (S) S.click();
       });
     });
 
@@ -561,6 +650,7 @@
       pause();
       sim.current = parseInt(btn.getAttribute("data-step"), 10);
       render({ animate: false });
+      narrateCurrentStep();
     });
 
     els.roleTabs.addEventListener("click", function (e) {
@@ -568,6 +658,19 @@
       if (!btn) return;
       sim.role = btn.getAttribute("data-role");
       renderRole(buildState());
+      var S = sound();
+      if (S) S.click();
+    });
+
+    // Soft click on any other button (transport/scrub/mode/care/sound
+    // buttons play their own sounds and are excluded).
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest) return;
+      if (e.target.closest("#playBtn, #nextBtn, #prevBtn, #restartBtn, #soundBtn, [data-step], .mode-btn, [data-care-category], .deck-arrow")) return;
+      if (e.target.closest("button")) {
+        var S = sound();
+        if (S) S.click();
+      }
     });
 
     els.roleTabs.addEventListener("keydown", function (e) {
@@ -591,7 +694,12 @@
         setMode("loop");
         var demo = document.getElementById("demo");
         var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (demo) demo.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+        if (window.LoopDeck) {
+          // Slide horizontally to the demo slide, then play (with voices).
+          window.LoopDeck.goTo("demo");
+        } else if (demo) {
+          demo.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+        }
         window.setTimeout(play, reduced ? 80 : 700);
       });
     });

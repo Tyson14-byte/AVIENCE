@@ -132,6 +132,8 @@ check("advance +45 cascades k_visit to escalated_l1", s2 == 200 and b2.get("stat
 s3, b3, _ = call("GET", "/api/messages", member="m_meera", params="?member_id=m_meera")
 dump = json.dumps(b3)
 check("backup paged, payload has NO health fields", any(m["kind"] == "ask_backup" for m in b3.get("messages", [])) and "BP tablet" not in dump and "health_notes" not in dump, dump[:400])
+ask_texts = [m.get("payload", {}).get("text", "") for m in b3.get("messages", []) if m["kind"] == "ask_backup"]
+check("backup message carries nearby pharmacy (Olostep fallback)", any("Nearby pharmacy" in t and "Apollo" in t for t in ask_texts), str(ask_texts)[:300])
 call("POST", "/api/demo/advance", {"minutes": 45}, member="m_coord")  # 14:30 = window+90
 s2, b2, _ = call("GET", "/api/commitments/k_visit", member="m_coord")
 check("advance +90 -> escalated_l2", b2.get("state") == "escalated_l2", f"{b2}")
