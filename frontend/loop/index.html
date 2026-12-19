@@ -57,7 +57,9 @@
         <a href="#how">How it works</a>
         <a href="#demo">Consult</a>
         <a href="#privacy">Privacy &amp; safety</a>
+        <a href="#care">Care</a>
       </nav>
+      <button id="langBtn" class="lang-toggle" type="button" aria-pressed="false" aria-label="Switch language between English and Hindi" title="Language: English. Click for Hindi"><span class="lang-label">EN</span></button>
       <a class="btn btn-sm btn-primary" href="#demo" data-start-demo>Run the demo</a>
     </div>
   </header>
@@ -256,9 +258,6 @@
             <button id="soundBtn" class="tool-btn" type="button" aria-pressed="true" aria-label="Mute voice narration" title="Voice on. Click to mute">
               <svg class="icon"><use href="#i-sound-on"/></svg>
             </button>
-            <button id="langBtn" class="tool-btn lang-btn" type="button" aria-pressed="false" aria-label="Switch narration language between English and Hindi" title="Narration language: English. Click for Hindi">
-              <span class="lang-label">EN</span>
-            </button>
           </div>
           <div class="step-readout" aria-live="polite">
             <span id="stepCount">Step 1 of 12</span>
@@ -342,7 +341,59 @@
           </div>
         </section>
 
-        <section class="d-card care-details-card" aria-label="Current care">
+        
+
+        
+
+        <p class="demo-note">
+          <svg class="icon"><use href="#i-eye"/></svg>
+          Fictional people and events. Consent changes in the next section apply live to these role views.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="privacy">
+      <div class="container">
+        <div class="section-head split">
+          <div>
+            <p class="eyebrow">Privacy and safety</p>
+            <h2>The older adult decides who sees what.</h2>
+          </div>
+          <p class="section-lede">He chooses, for each person and each purpose, what they can see. He can change this at any time, and every change is logged. Dev sees visiting hours and his task. He does not see health notes, medicines or where the spare key is kept.</p>
+        </div>
+
+        <div class="consent-card">
+          <div class="consent-head">
+            <div class="consent-editor">
+              <span class="badge"><svg class="icon"><use href="#i-lock"/></svg> Editing as the older adult</span>
+              <p>Only they can change these. Every change applies live to the demo above.</p>
+            </div>
+            <div class="consent-count" id="consentCount"><strong>13</strong> of 18 permissions granted</div>
+          </div>
+          <p class="scroll-hint consent-hint">Swipe sideways to see all three people →</p>
+          <div class="consent-scroll">
+            <table class="consent-table" id="consentTable">
+              <caption class="sr-only">Data sharing permissions controlled by the older adult</caption>
+            </table>
+          </div>
+          <div class="audit-line" id="auditLine" aria-live="polite">
+            <svg class="icon"><use href="#i-clipboard"/></svg>
+            <span>No changes yet. Every change here is logged and reversible.</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="section" id="care">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Care</p>
+          <h2>Current care, medicines and nearby help.</h2>
+          <p class="section-lede">Medicines, prescription, doctor and hospital details, the hospital on a map, and a search for nearby care.</p>
+        </div>
+
+<section class="d-card care-details-card" aria-label="Current care">
           <div class="d-card-head">
             <h3>Current care</h3>
             <span class="mono subtle">medicines · prescription · doctor · hospital</span>
@@ -394,44 +445,6 @@
             <p class="care-empty">Nothing searched yet. This panel spends no Olostep credits until a button is pressed.</p>
           </div>
         </section>
-
-        <p class="demo-note">
-          <svg class="icon"><use href="#i-eye"/></svg>
-          Fictional people and events. Consent changes in the next section apply live to these role views.
-        </p>
-      </div>
-    </section>
-
-    <section class="section" id="privacy">
-      <div class="container">
-        <div class="section-head split">
-          <div>
-            <p class="eyebrow">Privacy and safety</p>
-            <h2>The older adult decides who sees what.</h2>
-          </div>
-          <p class="section-lede">He chooses, for each person and each purpose, what they can see. He can change this at any time, and every change is logged. Dev sees visiting hours and his task. He does not see health notes, medicines or where the spare key is kept.</p>
-        </div>
-
-        <div class="consent-card">
-          <div class="consent-head">
-            <div class="consent-editor">
-              <span class="badge"><svg class="icon"><use href="#i-lock"/></svg> Editing as the older adult</span>
-              <p>Only they can change these. Every change applies live to the demo above.</p>
-            </div>
-            <div class="consent-count" id="consentCount"><strong>13</strong> of 18 permissions granted</div>
-          </div>
-          <p class="scroll-hint consent-hint">Swipe sideways to see all three people →</p>
-          <div class="consent-scroll">
-            <table class="consent-table" id="consentTable">
-              <caption class="sr-only">Data sharing permissions controlled by the older adult</caption>
-            </table>
-          </div>
-          <div class="audit-line" id="auditLine" aria-live="polite">
-            <svg class="icon"><use href="#i-clipboard"/></svg>
-            <span>No changes yet. Every change here is logged and reversible.</span>
-          </div>
-        </div>
-
       </div>
     </section>
 

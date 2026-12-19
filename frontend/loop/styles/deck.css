@@ -114,6 +114,15 @@ html.deck-active body {
   white-space: nowrap;
 }
 
+/* Care section: the moved cards keep their dark demo styling, so give
+   them the dark panel surface on the light section background. */
+#care .d-card {
+  background: var(--dark);
+  border-color: rgba(14, 25, 22, 0.35);
+  color: var(--dark-text);
+  margin-top: 16px;
+}
+
 @media (max-width: 640px) {
   .deck-controls {
     right: 50%;

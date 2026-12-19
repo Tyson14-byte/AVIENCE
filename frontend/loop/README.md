@@ -25,6 +25,7 @@ Google Fonts (Fraunces and Inter) load from the network; offline, the page falls
 | — | How it works | Notice → Ask → Confirm → Follow up, in four steps. |
 | — | Live demo | The interactive demo: one week, two systems, voiced playback, health tracker, care finder. |
 | — | Privacy & safety | Interactive consent matrix, four escalation steps, and what Loop will not do. |
+| — | Care | Current medicines, prescription, current doctor (tap-to-call), hospital with map, and find-nearby-care search. |
 
 ## The demo
 

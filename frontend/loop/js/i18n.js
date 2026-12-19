@@ -329,7 +329,10 @@ window.LoopI18n = (function () {
     "Prescribed by Dr. Nair, GP · Last prescription 12 Nov 2026": "Dr. Nair, GP द्वारा निर्धारित · आखिरी प्रिस्क्रिप्शन 12 नवंबर 2026",
     "Showing demo care details on this page.": "इस पृष्ठ पर डेमो देखभाल विवरण दिखाए जा रहे हैं।",
     "No doctor listing yet.": "अभी डॉक्टर सूची नहीं है।",
-    "No hospital listing yet.": "अभी अस्पताल सूची नहीं है।"
+    "No hospital listing yet.": "अभी अस्पताल सूची नहीं है।",
+    "Care": "देखभाल",
+    "Current care, medicines and nearby help.": "वर्तमान देखभाल, दवाएँ और आस-पास की सहायता।",
+    "Medicines, prescription, doctor and hospital details, the hospital on a map, and a search for nearby care.": "दवाएँ, प्रिस्क्रिप्शन, डॉक्टर और अस्पताल का विवरण, मैप पर अस्पताल, और आस-पास की देखभाल की खोज।"
   };
 
   // Generated variants (step counts, tracked counts, day-dot titles).

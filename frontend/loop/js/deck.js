@@ -1,7 +1,7 @@
 /* ============================================================
    Loop: horizontal slide deck.
    The long page becomes slides (Hero, Problem, How it works,
-   Demo, Privacy and safety, Footer=end).
+   Consult, Privacy and safety, Current care, Footer=end).
    Top-nav buttons, arrows, keyboard and swipes slide
    horizontally; the URL hash stays the source of truth so
    deep links (#demo) and Back/Forward keep working.
@@ -15,6 +15,7 @@
     how: "How it works",
     demo: "Consult",
     privacy: "Privacy and safety",
+    care: "Current care",
     footer: "End"
   };
 
