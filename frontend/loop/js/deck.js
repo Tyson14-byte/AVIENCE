@@ -13,6 +13,7 @@
     top: "Home",
     problem: "The problem",
     how: "How it works",
+    stories: "Stories",
     demo: "Consult",
     privacy: "Privacy and safety",
     care: "Current care",

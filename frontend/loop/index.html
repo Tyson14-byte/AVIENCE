@@ -225,6 +225,34 @@
       </div>
     </section>
 
+    <section class="section stories-section" id="stories">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Stories</p>
+          <h2>What families say</h2>
+          <p class="section-lede">Short stories from the demo week. People and events are fictional.</p>
+        </div>
+        <div class="story-grid">
+          <article class="story-card">
+            <span class="story-pill">Missed calls</span>
+            <p class="story-quote">“Loop called at 8:15. When there was no answer, it asked me, not the whole group. I was there the same morning.”</p>
+            <div class="story-person"><span class="avatar story-avatar" aria-hidden="true">DV</span><div><strong>Dev</strong><span>Neighbour</span></div></div>
+          </article>
+          <article class="story-card">
+            <span class="story-pill">Medicine routine</span>
+            <p class="story-quote">“My medicines and my walk are ticked off here each day. My daughter sees the routine, but not my health notes.”</p>
+            <div class="story-person"><span class="avatar story-avatar" aria-hidden="true">OA</span><div><strong>Older adult</strong><span>Lives alone</span></div></div>
+          </article>
+          <article class="story-card">
+            <span class="story-pill">Family alerts</span>
+            <p class="story-quote">“When they do not pick up, I get one clear alert with the clinic number. I do not have to guess who is going.”</p>
+            <div class="story-person"><span class="avatar story-avatar" aria-hidden="true">PR</span><div><strong>Priya</strong><span>Daughter</span></div></div>
+          </article>
+        </div>
+        <p class="story-note">Example stories from the demo. People and events are fictional.</p>
+      </div>
+    </section>
+
     <section class="demo-section" id="demo">
       <div class="phone-popups" id="phonePopups" aria-live="polite"></div>
       <div class="container">
@@ -501,11 +529,42 @@
 
   <footer class="footer" id="footer">
     <div class="container">
+      <p class="footer-disclaimer">Loop does not provide medical advice. Do not use Loop information to replace clinical assessment, or delay, stop or modify medical care. If you think there is a medical emergency, call 112 or 108 immediately.</p>
+      <div class="footer-word" aria-hidden="true">Loop</div>
+      <div class="footer-grid">
+        <div class="footer-news">
+          <h3>Care updates and tips from Loop</h3>
+          <form id="newsletterForm" class="newsletter-form" novalidate>
+            <label class="sr-only" for="newsletterEmail">Email address</label>
+            <input id="newsletterEmail" type="email" name="email" placeholder="Email address" autocomplete="email" required>
+            <button type="submit" aria-label="Subscribe to updates"><svg class="icon"><use href="#i-arrow"/></svg></button>
+          </form>
+          <p class="newsletter-status" id="newsletterStatus" aria-live="polite"></p>
+          <p class="footer-note">We care about protecting your data. Read more in our <a href="#privacy">Privacy &amp; safety</a> section.</p>
+        </div>
+        <nav class="footer-col" aria-label="Loop">
+          <h4>Loop</h4>
+          <a href="#problem">Problem</a>
+          <a href="#how">How it works</a>
+          <a href="#demo">Consult</a>
+          <a href="#care">Care</a>
+        </nav>
+        <nav class="footer-col" aria-label="Support">
+          <h4>Support</h4>
+          <a href="#privacy">Privacy &amp; safety</a>
+          <a href="#demo">Health tracker</a>
+          <a href="#care">Find care nearby</a>
+          <a href="#stories">Stories</a>
+        </nav>
+        <nav class="footer-col" aria-label="People">
+          <h4>People</h4>
+          <a href="#demo">Older adult</a>
+          <a href="#demo">Daughter</a>
+          <a href="#demo">Neighbour</a>
+          <a href="#demo">Clinic</a>
+        </nav>
+      </div>
       <div class="footer-bottom">
-        <a class="brand brand-light" href="#top">
-          <span class="brand-mark"><svg class="icon"><use href="#i-loop"/></svg></span>
-          <span>Loop</span>
-        </a>
         <p>Loop is a prototype. All people and events are fictional and no real health data is used.</p>
         <p class="footer-tech">Built with Python (FastAPI), SQLite and the Olostep API. Consent checks run on the server on every request.</p>
       </div>
@@ -519,6 +578,7 @@
   <script src="js/care.js" defer></script>
   <script src="js/health-tracker.js" defer></script>
   <script src="js/care-details.js" defer></script>
+  <script src="js/newsletter.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>
 </html>

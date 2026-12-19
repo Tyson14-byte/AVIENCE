@@ -330,6 +330,32 @@ window.LoopI18n = (function () {
     "Showing demo care details on this page.": "इस पृष्ठ पर डेमो देखभाल विवरण दिखाए जा रहे हैं।",
     "No doctor listing yet.": "अभी डॉक्टर सूची नहीं है।",
     "No hospital listing yet.": "अभी अस्पताल सूची नहीं है।",
+    "Stories": "कहानियाँ",
+    "End": "अंत",
+    "What families say": "परिवार क्या कहते हैं",
+    "Short stories from the demo week. People and events are fictional.": "डेमो सप्ताह की छोटी कहानियाँ। लोग और घटनाएँ काल्पनिक हैं।",
+    "Missed calls": "छूटी कॉलें",
+    "Medicine routine": "दवा दिनचर्या",
+    "Family alerts": "पारिवारिक अलर्ट",
+    "“Loop called at 8:15. When there was no answer, it asked me, not the whole group. I was there the same morning.”": "“Loop ने 8:15 पर कॉल किया। जब जवाब नहीं मिला, उसने समूह से नहीं, मुझसे पूछा। मैं उसी सुबह वहाँ था।”",
+    "“My medicines and my walk are ticked off here each day. My daughter sees the routine, but not my health notes.”": "“मेरी दवाएँ और सैर यहाँ हर दिन टिक हो जाती हैं। मेरी बेटी दिनचर्या देख सकती है, लेकिन मेरे स्वास्थ्य नोट्स नहीं।”",
+    "“When they do not pick up, I get one clear alert with the clinic number. I do not have to guess who is going.”": "“जब वे फोन नहीं उठाते, मुझे क्लिनिक नंबर के साथ एक स्पष्ट अलर्ट मिलता है। मुझे अंदाज़ा नहीं लगाना पड़ता कि कौन जाएगा।”",
+    "Neighbour": "पड़ोसी",
+    "Daughter": "बेटी",
+    "Example stories from the demo. People and events are fictional.": "डेमो की उदाहरण कहानियाँ। लोग और घटनाएँ काल्पनिक हैं।",
+    "Loop does not provide medical advice. Do not use Loop information to replace clinical assessment, or delay, stop or modify medical care. If you think there is a medical emergency, call 112 or 108 immediately.": "Loop चिकित्सा सलाह नहीं देता। Loop की जानकारी को नैदानिक आकलन के विकल्प के रूप में उपयोग न करें, और चिकित्सा देखभाल में देरी, रोक या बदलाव न करें। यदि आपको लगे कि चिकित्सा आपात स्थिति है, तो तुरंत 112 या 108 कॉल करें।",
+    "Care updates and tips from Loop": "Loop से देखभाल अपडेट और सुझाव",
+    "Email address": "ईमेल पता",
+    "Subscribe to updates": "अपडेट की सदस्यता लें",
+    "We care about protecting your data. Read more in our": "हम आपके डेटा की सुरक्षा की परवाह करते हैं। और पढ़ें:",
+    "section.": "अनुभाग में।",
+    "Support": "सहायता",
+    "People": "लोग",
+    "Clinic": "क्लिनिक",
+    "Please enter a valid email address.": "कृपया सही ईमेल पता डालें।",
+    "Subscribing…": "सदस्यता ली जा रही है…",
+    "Thank you. You are on the list.": "धन्यवाद। आप सूची में हैं।",
+    "Demo page: connect the backend to subscribe for real.": "डेमो पेज: असली सदस्यता के लिए बैकएंड कनेक्ट करें।",
     "Care": "देखभाल",
     "Current care, medicines and nearby help.": "वर्तमान देखभाल, दवाएँ और आस-पास की सहायता।",
     "Medicines, prescription, doctor and hospital details, the hospital on a map, and a search for nearby care.": "दवाएँ, प्रिस्क्रिप्शन, डॉक्टर और अस्पताल का विवरण, मैप पर अस्पताल, और आस-पास की देखभाल की खोज।"
@@ -400,8 +426,8 @@ window.LoopI18n = (function () {
       }
     });
     // aria-labels / titles on static controls.
-    document.querySelectorAll("[aria-label], [title]").forEach(function (el) {
-      ["aria-label", "title"].forEach(function (attr) {
+    document.querySelectorAll("[aria-label], [title], [placeholder]").forEach(function (el) {
+      ["aria-label", "title", "placeholder"].forEach(function (attr) {
         var val = el.getAttribute(attr);
         if (!val) return;
         var key = attr + "|" + el.tagName + "|" + Math.round(el.getBoundingClientRect().left);

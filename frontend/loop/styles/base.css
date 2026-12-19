@@ -3,15 +3,21 @@
    ============================================================ */
 
 :root {
-  --paper: #f5f1e8;
-  --paper-2: #ece6d8;
-  --paper-3: #e2d9c7;
-  --ink: #14201d;
-  --ink-2: #24322e;
-  --muted: #5f6d67;
-  --muted-2: #7d8a83;
-  --line: #d8cfbf;
-  --line-strong: #c3b8a3;
+  /* Oura-inspired warm-paper system (see docs/ouraring-DESIGN.md):
+     canvas neutrals, stone workhorse, action blue only on primary CTAs. */
+  --canvas: #f7f1e8;
+  --action: #2a72de;
+  --action-hover: #1f63c4;
+  --stone: #4a4741;
+  --paper: #f7f1e8;
+  --paper-2: #efe9dd;
+  --paper-3: #e7dfcf;
+  --ink: #1c1b1a;
+  --ink-2: #33302b;
+  --muted: #6b665e;
+  --muted-2: #838280;
+  --line: #e1dcd3;
+  --line-strong: #cccac7;
 
   --teal: #0d5c4f;
   --teal-2: #0f7262;
@@ -28,9 +34,9 @@
   --green: #2c6e57;
   --green-soft: #dcece6;
 
-  --dark: #0e1916;
-  --dark-2: #13221e;
-  --dark-3: #182a25;
+  --dark: #19191c;
+  --dark-2: #101112;
+  --dark-3: #22242a;
   --dark-line: rgba(255, 255, 255, 0.1);
   --dark-line-strong: rgba(255, 255, 255, 0.18);
   --dark-text: #edf3ef;
@@ -41,7 +47,7 @@
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
 
   --max: 1180px;
-  --radius: 20px;
+  --radius: 24px;
   --radius-sm: 14px;
   --shadow-1: 0 1px 2px rgba(20, 32, 29, 0.05), 0 10px 28px rgba(20, 32, 29, 0.07);
   --shadow-2: 0 2px 6px rgba(20, 32, 29, 0.06), 0 30px 70px rgba(20, 32, 29, 0.14);
@@ -92,9 +98,9 @@ body::after {
 
 h1, h2, h3, h4 {
   font-family: var(--font-serif);
-  font-weight: 500;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
   margin: 0;
   font-optical-sizing: auto;
 }
@@ -264,15 +270,22 @@ h1 em {
 .btn:hover .icon { transform: translateX(3px); }
 
 .btn-primary {
-  background: var(--teal);
-  color: #f6fbf8;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 24px rgba(13, 92, 79, 0.2);
+  background: var(--action);
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(42, 114, 222, 0.22);
 }
 .btn-primary:hover {
-  background: var(--teal-2);
+  background: var(--action-hover);
   transform: translateY(-1px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 14px 30px rgba(13, 92, 79, 0.25);
+  box-shadow: 0 14px 30px rgba(42, 114, 222, 0.28);
 }
+
+/* Header CTA stays stone; the one blue moment per view is the hero. */
+.site-header .btn-primary {
+  background: var(--stone);
+  box-shadow: none;
+}
+.site-header .btn-primary:hover { background: #33302b; }
 
 .btn-ghost {
   border-color: var(--line-strong);
@@ -428,10 +441,10 @@ h1 em {
 }
 
 .hero h1 {
-  font-size: clamp(3.4rem, 6.6vw, 5.9rem);
-  line-height: 0.97;
-  letter-spacing: -0.038em;
-  font-weight: 450;
+  font-size: clamp(4rem, 8vw, 6.8rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  font-weight: 340;
   margin: 20px 0 26px;
 }
 
