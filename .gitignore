@@ -21,6 +21,7 @@ env/
 *.log
 *.sqlite
 *.db
+data/
 
 # OS / editor
 .DS_Store

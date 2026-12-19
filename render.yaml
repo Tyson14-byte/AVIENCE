@@ -1,0 +1,26 @@
+# Render Blueprint — one-click deploy of the full AVIENCE app
+# (FastAPI backend serving the Loop frontend at /).
+# Connect this repo at https://dashboard.render.com/blueprints
+services:
+  - type: web
+    name: avience
+    runtime: python
+    plan: free
+    buildCommand: pip install -r apps/api/requirements.txt
+    startCommand: cd apps/api && python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DEMO_MODE
+        value: "true"
+      - key: DATABASE_URL
+        value: sqlite:///./data/saath.db
+      - key: SCHEDULER_ENABLED
+        value: "true"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: OLOSTEP_API_KEY
+        sync: false
+      - key: OLOSTEP_WEBHOOK_TOKEN
+        value: demo-webhook-token

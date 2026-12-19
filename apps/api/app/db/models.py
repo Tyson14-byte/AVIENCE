@@ -224,6 +224,7 @@ class ServiceRequest(Base):
     commitment_id: Mapped[str] = mapped_column(String, nullable=True)
     requested_by: Mapped[str] = mapped_column(String, nullable=False)
     approved_by: Mapped[str] = mapped_column(String, nullable=True)  # human only; set on approve
+    note: Mapped[str] = mapped_column(String, default="")
     status: Mapped[str] = mapped_column(String, default="pending")
     created_at: Mapped[str] = mapped_column(String, nullable=False)
 

@@ -9,7 +9,7 @@ A designed website and interactive concept for an AI care-coordination agent tha
 No build step. Open `index.html` directly, or serve the folder:
 
 ```bash
-cd /Users/vivek/loop-care
+cd frontend/loop        # from the repository root
 python3 -m http.server 8765 --bind 127.0.0.1
 # → http://127.0.0.1:8765/
 ```

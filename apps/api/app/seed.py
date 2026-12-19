@@ -1,0 +1,144 @@
+"""Deterministic demo seed (docs/seed.md — FROZEN v1).
+
+Reset = drop + recreate + reseed. Fixed IDs, fixed timestamps and a fixed
+operation order make the audit entry_hash sequence identical on every reset.
+"""
+from __future__ import annotations
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from .db.engine import SessionLocal, create_tables, init_db
+from .db.models import (AuditEntry, Circle, Commitment, Consent, Member,
+                        Partner, Service)
+from .services import care_graph, commitment as commitment_svc
+from .services import consent as consent_svc
+from .services import demo_clock
+
+SEED_NOW = demo_clock.SEED_NOW  # 2026-12-19T08:00:00+05:30
+
+
+def _t(hhmm: str) -> str:
+    return f"2026-12-19T{hhmm}:00+05:30"
+
+
+MEMBERS = [
+    # id, name, role, phone_masked
+    ("m_iyer", "Sharada Iyer", "elder", "+91 98••• ••2101"),
+    ("m_ananya", "Ananya Iyer", "family", "+91 99••• ••3345"),
+    ("m_rao", "Mohan Rao", "helper", "+91 98••• ••7788"),
+    ("m_meera", "Meera Joshi", "helper", "+91 97••• ••5566"),
+    ("m_coord", "R. Coordinator", "coordinator", "+91 ••• ••• ••••"),
+]
+
+# (fixed consent id, grantee, scope) — all granted by the elder m_iyer.
+CONSENTS = [
+    ("con_rao_schedule", "m_rao", "schedule"),
+    ("con_rao_contact", "m_rao", "contact"),
+    ("con_meera_schedule", "m_meera", "schedule"),
+    ("con_ananya_schedule", "m_ananya", "schedule"),
+    ("con_coord_schedule", "m_coord", "schedule"),
+    ("con_coord_contact", "m_coord", "contact"),
+]
+
+PARTNERS = [
+    # id, name, category, verified, sponsored, disclosure
+    ("p_medplus", "MedPlus", "pharmacy", True, False, ""),
+    ("p_apollo", "Apollo Pharmacy Kothrud", "pharmacy", True, True,
+     "Sponsored — verification independent"),
+    ("p_physio", "Kothrud Physiotherapy", "physio", False, False, ""),
+]
+
+
+def seed(db: Session) -> None:
+    """Seed an empty database. Caller commits."""
+    demo_clock.get_state(db)  # pins simulated_now to SEED_NOW for all rows below
+    db.add(Circle(id="c1", name="Iyer family circle", locality="Kothrud, Pune"))
+    members: dict[str, Member] = {}
+    for mid, name, role, phone in MEMBERS:
+        m = Member(id=mid, circle_id="c1", name=name, role=role, phone_masked=phone)
+        db.add(m)
+        members[mid] = m
+    db.flush()
+
+    elder = members["m_iyer"]
+    for cid, grantee, scope in CONSENTS:
+        consent_svc.grant(db, elder, grantee, scope, row_id=cid)
+
+    commitments = [
+        dict(commitment_id="k_medam", title="Morning medicines prompt — confirm taken",
+             category="medicine", owner_id="m_rao", backup_id="m_meera",
+             due_at=_t("08:30"), window_end_at=_t("09:00"), urgent=False,
+             schedule_label="Today 08:30–09:00", health_notes=""),
+        dict(commitment_id="k_visit", title="Home visit & lunch check-in",
+             category="visit", owner_id="m_rao", backup_id="m_meera",
+             due_at=_t("12:00"), window_end_at=_t("13:00"), urgent=False,
+             schedule_label="Today 12:00–13:00",
+             health_notes="Post-walk steadiness check; BP tablet after lunch per prescription."),
+        dict(commitment_id="k_pharmacy", title="Pharmacy refill pickup (Apollo, Kothrud)",
+             category="pharmacy", owner_id="m_meera", backup_id="m_rao",
+             due_at=_t("16:00"), window_end_at=_t("17:30"), urgent=False,
+             schedule_label="Today 16:00–17:30", health_notes=""),
+        dict(commitment_id="k_call", title="Evening call with Ananya",
+             category="call", owner_id="m_ananya", backup_id="m_coord",
+             due_at=_t("19:00"), window_end_at=_t("19:30"), urgent=True,
+             schedule_label="Today 19:00–19:30", health_notes=""),
+    ]
+    for spec in commitments:
+        commitment_svc.create(db, circle_id="c1", created_by="m_coord", **spec)
+    # Accepted at seed (docs/seed.md): all but the pharmacy pickup, which
+    # stays `proposed` until its owner accepts it.
+    for cid in ("k_medam", "k_visit", "k_call"):
+        c = db.get(Commitment, cid)
+        commitment_svc.transition(db, cid, "accept", members[c.owner_id])
+
+    for pid, name, category, verified, sponsored, disclosure in PARTNERS:
+        db.add(Partner(id=pid, name=name, category=category, verified=verified,
+                       sponsored=sponsored, disclosure=disclosure))
+    db.flush()
+
+    care_graph.ensure_seed_snapshots(db)
+    db.flush()
+
+
+def counts(db: Session) -> dict:
+    def n(model) -> int:
+        return int(db.query(func.count(model.id)).scalar() or 0) if hasattr(model, "id") else int(
+            db.query(func.count()).select_from(model).scalar() or 0)
+
+    return {
+        "circles": n(Circle),
+        "members": n(Member),
+        "consents": n(Consent),
+        "commitments": n(Commitment),
+        "partners": n(Partner),
+        "services": n(Service),
+        "audit_entries": int(db.query(func.count(AuditEntry.seq)).scalar() or 0),
+    }
+
+
+def ensure_seeded() -> bool:
+    """Create tables and seed iff the circle is absent. Returns True if seeded."""
+    create_tables()
+    db = SessionLocal()
+    try:
+        if db.get(Circle, "c1") is not None:
+            return False
+        seed(db)
+        db.commit()
+        return True
+    finally:
+        db.close()
+
+
+def reseed() -> dict:
+    """Demo reset: drop everything, recreate, reseed deterministically."""
+    init_db()
+    db = SessionLocal()
+    try:
+        seed(db)
+        out = counts(db)
+        db.commit()
+        return out
+    finally:
+        db.close()

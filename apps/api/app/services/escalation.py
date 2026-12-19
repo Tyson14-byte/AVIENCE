@@ -38,7 +38,7 @@ def evaluate(db: Session) -> list[str]:
     Idempotent: each step requires the pre-step state + no prior event for it."""
     now = parse(demo_clock.now(db))
     taken: list[str] = []
-    open_states = ("accepted", "unconfirmed", "follow_up", "escalated_l1")
+    open_states = ("accepted", "unconfirmed", "follow_up", "escalated_l1", "escalated_l2")
     rows = db.scalars(select(Commitment).where(Commitment.state.in_(open_states))).all()
     for c in rows:
         end = parse(c.window_end_at)
