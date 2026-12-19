@@ -104,6 +104,10 @@
     renderTasks(s);
     renderFeed(s, !!opts.animate);
     renderRole(s);
+    renderPresence();
+    if (window.LoopHealthTracker) {
+      window.LoopHealthTracker.setDay(STEPS[sim.mode][sim.current].day);
+    }
     updateControls();
   }
 
@@ -142,6 +146,10 @@
         ? "Priya believes someone visited. Nobody has confirmed it."
         : "A message is not a task. Nobody owns the outcome.";
       if (s.overshare) note += " Health details are visible to all five members.";
+      var senders = {};
+      s.feed.forEach(function (f) {
+        if (f.actor !== "system") senders[f.actor] = true;
+      });
       var summary = s.summary
         ? '<p class="reason"><span class="reason-label">Outcome</span>' + esc(s.summary) + "</p>"
         : "";
@@ -153,6 +161,9 @@
           '<div class="fail-row"><span>Owner</span><strong>None</strong></div>' +
           '<div class="fail-row"><span>Deadline</span><strong>None</strong></div>' +
           '<div class="fail-row"><span>Confirmation</span><strong>None</strong></div>' +
+          '<div class="fail-row"><span>Messages in thread</span><strong>' + s.feed.length + "</strong></div>" +
+          '<div class="fail-row"><span>People who replied</span><strong>' + Object.keys(senders).length + " of 5</strong></div>" +
+          '<div class="fail-row"><span>Visits confirmed</span><strong>0</strong></div>' +
         "</div>" +
         '<p class="fail-note">' + esc(note) + "</p>" + summary;
       return;
@@ -191,15 +202,29 @@
   function renderSignals(s) {
     var dayLabels = ["M", "T", "W", "T", "F", "S", "S"];
     var dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    var todayIdx = STEPS[sim.mode][sim.current].day;
 
     var dots = dayLabels.map(function (label, i) {
       var cls = "day-dot";
       var note = "upcoming";
       if (i < s.missed) { cls += " missed"; note = "missed"; }
-      else if (i === 2 && s.missed >= 2) { cls += " today"; note = "today"; }
-      else if (i > 1) { cls += " future"; }
+      else if (i === todayIdx) { cls += " today"; note = "today"; }
+      else if (sim.mode === "chat" && i > s.missed) { cls += " future"; note = "unknown"; }
+      else if (i > todayIdx) { cls += " future"; }
+      else { note = "answered"; }
       return '<span class="' + cls + '" title="' + dayNames[i] + " · " + note + '">' + label + "</span>";
     }).join("");
+
+    var week = D.HEALTH_WEEK || [];
+    var todayHealth = week[todayIdx] || { medicine: "missed", exercise: "missed" };
+    function healthSignal(label, status) {
+      if (sim.mode === "chat") {
+        return '<div class="signal-row"><span>' + label + '</span><strong class="is-bad">Not tracked</strong></div>';
+      }
+      var ok = status === "taken";
+      return '<div class="signal-row"><span>' + label + '</span><strong class="' +
+        (ok ? "is-good" : "is-bad") + '">' + (ok ? "Done" : "Missed") + "</strong></div>";
+    }
 
     var confirmed = s.resolved ? "1 · clinic" : "0";
     var openTasks = s.tasks.filter(function (t) {
@@ -223,9 +248,12 @@
       '<div class="d-card-head"><h3>Signals</h3><span class="mono subtle">this week</span></div>' +
       '<div class="signal-block"><div class="signal-head"><span>Morning calls</span><span class="mono">Mon–Sun</span></div>' +
       '<div class="day-dots">' + dots + "</div></div>" +
-      '<div class="signal-row"><span>Last confirmed contact</span><strong>Sun 18:40</strong></div>' +
+      '<div class="signal-row"><span>Last confirmed contact</span><strong>' +
+      (s.resolved ? "Fri 16:05 · clinic" : "Previous Sun 18:40") + "</strong></div>" +
       '<div class="signal-row"><span>Confirmed visits</span><strong class="' + (s.resolved ? "is-good" : "is-bad") + '">' + confirmed + "</strong></div>" +
       '<div class="signal-row"><span>Open tasks</span><strong>' + openTasks + "</strong></div>" +
+      healthSignal("Medicine today", todayHealth.medicine) +
+      healthSignal("Exercise today", todayHealth.exercise) +
       assumed +
       '<div class="signal-foot">' + esc(foot) + "</div>";
   }
@@ -246,14 +274,23 @@
     var head = '<div class="d-card-head"><h3>Tasks</h3><span class="mono subtle">' +
       s.tasks.length + " tracked</span></div>";
 
+    if (!s.tasks.length && sim.mode === "chat") {
+      // Group chat never creates a task. Show the request itself as an
+      // unowned pseudo-task so the panel explains instead of looking empty.
+      els.tasksPanel.innerHTML = head +
+        '<div class="task-list"><div class="task"><div class="task-top">' +
+        '<span class="mono">GROUP REQUEST</span><span class="pill pill-dark-red">Unconfirmed</span></div>' +
+        "<h4>Check on Mr Rao</h4>" +
+        '<div class="task-meta"><span>Owner · No one (5 people saw it)</span><span>Due · No deadline</span></div>' +
+        '<p class="task-note">Priya asked the group on Monday. Everyone assumed someone else would go. Nothing was ever confirmed.</p>' +
+        "</div></div>";
+      return;
+    }
+
     if (!s.tasks.length) {
-      var emptyTitle = sim.mode === "chat" ? "No task. No owner." : "No task yet.";
-      var emptyText = sim.mode === "chat"
-        ? "Everyone assumes someone else will go."
-        : "A missed call alone is a signal, not a task.";
       els.tasksPanel.innerHTML = head +
         '<div class="empty-state"><svg class="icon"><use href="#i-users"/></svg>' +
-        "<p><strong>" + emptyTitle + "</strong>" + emptyText + "</p></div>";
+        "<p><strong>No task yet.</strong>A missed call alone is a signal, not a task.</p></div>";
       return;
     }
 
@@ -271,6 +308,7 @@
   }
 
   function renderFeed(s, animate) {
+    els.feed.classList.toggle("chat-mode", sim.mode === "chat");
     var items = s.feed.map(function (f, i) {
       var actor = D.ACTORS[f.actor] || { name: f.actor, initials: "?" };
       var cls = "feed-item";
@@ -305,6 +343,39 @@
       { id: "meds", label: "Medicines", value: D.FIELD_VALUES.meds },
       { id: "location", label: "Home & key", value: D.FIELD_VALUES.location }
     ];
+  }
+
+  var presenceActive = "daughter";
+
+  // Everyone connected to Mr Rao, in one row. In Loop mode clicking a
+  // person switches the role view; in group chat the same people are
+  // all in one thread and see everything.
+  function renderPresence() {
+    if (!els.presenceRow) return;
+    var people = [
+      { role: "rao", name: "Mr Rao", initials: "MR" },
+      { role: "daughter", name: "Priya", initials: "PR" },
+      { role: "neighbour", name: "Dev", initials: "DV" },
+      { role: "doctor", name: "Dr. Nair", initials: "DN" }
+    ];
+    if (sim.mode === "chat") {
+      people.push({ role: "friend", name: "Ravi", initials: "RV" });
+      people.push({ role: "group", name: "+1 family member", initials: "+1" });
+    }
+    var activeRole = sim.mode === "loop" ? sim.role : presenceActive;
+    els.presenceRow.innerHTML = people.map(function (p) {
+      var active = p.role === activeRole ? " active" : "";
+      return '<button type="button" class="presence-chip' + active +
+        '" data-presence-role="' + esc(p.role) + '" aria-pressed="' + (p.role === activeRole) + '">' +
+        '<span class="presence-avatar">' + esc(p.initials) + "</span>" +
+        '<span class="presence-main"><strong>' + esc(p.name) + "</strong>" +
+        '<span><span class="presence-dot" aria-hidden="true"></span>Connected</span></span></button>';
+    }).join("");
+    if (els.presenceNote) {
+      els.presenceNote.textContent = sim.mode === "chat"
+        ? "All 5 people are in the group chat and see the same thread about Mr Rao."
+        : "Everyone is connected to Mr Rao. Each person sees only what he allows — click a person to see their view.";
+    }
   }
 
   function renderRole(s) {
@@ -443,12 +514,15 @@
       else people.push(line);
     });
     var tail = [];
-    if (sim.mode === "loop" && step.resolved) {
+    if (sim.mode === "loop" && step.resolved && !step.weekReview) {
+      tail.push({ speaker: "loop", text: "Loop closed." });
+    }
+    if (sim.mode === "loop" && step.weekReview) {
       tail.push({ speaker: "loop", text: "Loop closed." });
       tail.push({ beep: true });
       tail.push({
         speaker: "rao", voicemail: true,
-        text: "Thank you... the nurse has been to see me. I am alright now. Please tell Priya not to worry."
+        text: "Thank you... the nurse came on Friday and the GP called on Saturday. I am alright now. Please tell Priya not to worry."
       });
     }
 
@@ -617,6 +691,8 @@
     els.tasksPanel = $("#tasksPanel");
     els.feed = $("#feed");
     els.roleTabs = $("#roleTabs");
+    els.presenceRow = $("#presenceRow");
+    els.presenceNote = $("#presenceNote");
     els.rolePanel = $("#rolePanel");
     els.roleMode = $("#roleMode");
     els.stepCount = $("#stepCount");
@@ -657,10 +733,28 @@
       var btn = e.target.closest("button[data-role]");
       if (!btn) return;
       sim.role = btn.getAttribute("data-role");
+      presenceActive = sim.role;
       renderRole(buildState());
+      renderPresence();
       var S = sound();
       if (S) S.click();
     });
+
+    if (els.presenceRow) {
+      els.presenceRow.addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-presence-role]");
+        if (!btn) return;
+        var role = btn.getAttribute("data-presence-role");
+        presenceActive = role;
+        if (sim.mode === "loop" && D.ROLE_INFO[role]) {
+          sim.role = role;
+          renderRole(buildState());
+        }
+        renderPresence();
+        var S = sound();
+        if (S) S.click();
+      });
+    }
 
     // Soft click on any other button (transport/scrub/mode/care/sound
     // buttons play their own sounds and are excluded).

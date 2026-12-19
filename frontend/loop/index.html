@@ -289,6 +289,8 @@
               <h3>What each person sees</h3>
               <span class="mono subtle" id="roleMode">consent-filtered</span>
             </div>
+            <div class="presence-row" id="presenceRow" aria-label="People connected to Mr Rao"></div>
+            <p class="presence-note" id="presenceNote"></p>
             <div class="role-tabs" id="roleTabs" role="tablist" aria-label="View as">
               <button type="button" role="tab" data-role="rao" aria-controls="rolePanel" aria-selected="false">Mr Rao</button>
               <button type="button" role="tab" data-role="daughter" aria-controls="rolePanel" aria-selected="true">Priya</button>
@@ -319,6 +321,11 @@
             </div>
           </div>
           <p class="health-status" id="healthStatus" aria-live="polite"></p>
+          <div class="health-week">
+            <h4>Demo week, Mon to Sun</h4>
+            <div class="health-week-grid" id="healthWeekGrid"></div>
+            <p class="health-week-note">Medicine and exercise by day in the demo story. The highlighted day follows playback.</p>
+          </div>
         </section>
 
         <section class="d-card care-card" aria-label="Find care near Mr Rao">

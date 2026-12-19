@@ -20,6 +20,47 @@
 
   var entries = [];
   var backendLive = false;
+  var currentDay = 0;
+
+  var WEEK_FALLBACK = [
+    { day: "Mon", medicine: "taken", exercise: "taken" },
+    { day: "Tue", medicine: "taken", exercise: "missed" },
+    { day: "Wed", medicine: "missed", exercise: "missed" },
+    { day: "Thu", medicine: "missed", exercise: "missed" },
+    { day: "Fri", medicine: "taken", exercise: "taken" },
+    { day: "Sat", medicine: "taken", exercise: "taken" },
+    { day: "Sun", medicine: "taken", exercise: "taken" }
+  ];
+
+  function weekData() {
+    var w = window.LOOP_DATA && window.LOOP_DATA.HEALTH_WEEK;
+    return (w && w.length === 7) ? w : WEEK_FALLBACK;
+  }
+
+  function mark(status) {
+    return status === "taken"
+      ? '<span class="hw-ok">✓</span>'
+      : '<span class="hw-bad">✕</span>';
+  }
+
+  function renderWeek() {
+    var grid = document.getElementById("healthWeekGrid");
+    if (!grid) return;
+    grid.innerHTML = weekData().map(function (d, i) {
+      return '<div class="health-day' + (i === currentDay ? " is-today" : "") + '">' +
+        '<span class="hw-day">' + esc(d.day) + "</span>" +
+        '<span class="hw-row"><span>Med</span>' + mark(d.medicine) + "</span>" +
+        '<span class="hw-row"><span>Ex</span>' + mark(d.exercise) + "</span>" +
+        "</div>";
+    }).join("");
+  }
+
+  window.LoopHealthTracker = {
+    setDay: function (day) {
+      currentDay = day;
+      renderWeek();
+    }
+  };
 
   function esc(str) {
     return String(str == null ? "" : str).replace(/[&<>"']/g, function (c) {
@@ -115,6 +156,7 @@
   function init() {
     var card = document.getElementById("healthMedicine");
     if (!card) return;
+    renderWeek();
     document.addEventListener("click", function (e) {
       var btn = e.target.closest ? e.target.closest("[data-health-checkin]") : null;
       if (!btn || btn.disabled) return;
