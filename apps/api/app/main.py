@@ -30,10 +30,11 @@ from .audit import append_entry, verify_chain
 from .config import get_settings
 from .db.engine import SessionLocal
 from .db.models import (AuditEntry, Circle, Commitment, CommitmentEvent,
-                        Concern, Consent, ContactMessage, Member, Message,
-                        Monitor, OlostepCall, Partner, PartnerClick,
+                        Concern, Consent, ContactMessage, HealthLog, Member,
+                        Message, Monitor, OlostepCall, Partner, PartnerClick,
                         ServiceRequest)
-from .errors import ApiError, forbidden, invalid_transition, not_found, validation
+from .errors import (ApiError, forbidden, forbidden_scope, invalid_transition,
+                     not_found, validation)
 from .events import hub
 from .services import care_graph, commitment as commitment_svc
 from .services import concerns as concerns_svc
@@ -519,6 +520,71 @@ def list_messages(member_id: str | None = None, actor: Member = Depends(require_
     _member_or_404(db, target_id)
     rows = db.scalars(select(Message).where(Message.recipient_id == target_id)).all()
     return {"messages": [message_view(m) for m in rows]}
+
+
+# --------------------------------------------------------------------------
+# health tracker (medicine + exercise routine; health-scope gated)
+# --------------------------------------------------------------------------
+
+
+def health_log_view(e: HealthLog) -> dict:
+    return {"id": e.id, "kind": e.kind, "title": e.title, "detail": e.detail,
+            "scheduled_at": e.scheduled_at, "status": e.status,
+            "confirmed_by": e.confirmed_by, "confirmed_at": e.confirmed_at}
+
+
+def _tracker_actor_ok(db: Session, actor: Member, elder_id: str) -> None:
+    if actor.id != elder_id and not consent_svc.check(db, actor, "health"):
+        raise forbidden_scope("Member lacks health scope for the health tracker")
+
+
+@app.get("/api/health-tracker")
+def get_health_tracker(member_id: str | None = None,
+                       actor: Member = Depends(require_actor),
+                       db: Session = Depends(get_session)):
+    target_id = member_id or actor.id
+    _member_or_404(db, target_id)
+    _tracker_actor_ok(db, actor, target_id)
+    rows = db.scalars(select(HealthLog)
+                      .where(HealthLog.elder_id == target_id)
+                      .order_by(HealthLog.scheduled_at)).all()
+    taken = [e for e in rows if e.status == "taken"]
+    return {
+        "member_id": target_id,
+        "entries": [health_log_view(e) for e in rows],
+        "summary": {
+            "medicine_total": sum(1 for e in rows if e.kind == "medicine"),
+            "medicine_taken": sum(1 for e in taken if e.kind == "medicine"),
+            "exercise_total": sum(1 for e in rows if e.kind == "exercise"),
+            "exercise_taken": sum(1 for e in taken if e.kind == "exercise"),
+        },
+    }
+
+
+@app.post("/api/health-tracker/{entry_id}/check-in")
+def check_in_health(entry_id: str, payload: dict | None = Body(default=None),
+                    actor: Member = Depends(require_actor),
+                    db: Session = Depends(get_session)):
+    from .events import emit
+
+    entry = db.get(HealthLog, entry_id)
+    if entry is None:
+        raise not_found("Health entry")
+    _tracker_actor_ok(db, actor, entry.elder_id)
+    if entry.status == "taken":
+        raise invalid_transition("Entry is already marked taken")
+    entry.status = "taken"
+    entry.confirmed_by = actor.id
+    entry.confirmed_at = demo_clock.now(db)
+    db.flush()
+    append_entry(db, circle_id=entry.circle_id, actor_id=actor.id,
+                 action="health.checked_in", entity_type="health_log",
+                 entity_id=entry.id, payload={"kind": entry.kind},
+                 timestamp=entry.confirmed_at)
+    emit(entry.circle_id, "health.checked_in",
+         {"entry_id": entry.id, "kind": entry.kind, "confirmed_by": actor.id},
+         at=entry.confirmed_at)
+    return health_log_view(entry)
 
 
 # --------------------------------------------------------------------------

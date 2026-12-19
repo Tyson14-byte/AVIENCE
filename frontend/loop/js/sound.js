@@ -1,5 +1,5 @@
 /* ============================================================
-   Loop — sound: spoken narration (per-person voices), voicemail
+   Loop: sound. spoken narration (per-person voices), voicemail
    beeps and soft UI tones. Synthesized with WebAudio + the
    browser speechSynthesis voices; no audio files.
 
@@ -15,7 +15,7 @@ window.LoopSound = (function () {
   var enabled = true;
   try {
     enabled = window.localStorage.getItem(STORAGE_KEY) !== "off";
-  } catch (e) { /* private mode — default on */ }
+  } catch (e) { /* private mode: default on */ }
 
   var PROFILES = {
     loop:      { label: "Loop",      rate: 1.08, pitch: 1.0 },
@@ -134,7 +134,7 @@ window.LoopSound = (function () {
       osc.connect(gain).connect(ac.destination);
       osc.start(t0);
       osc.stop(t0 + durMs / 1000 + 0.05);
-    } catch (e) { /* audio unavailable — stay silent */ }
+    } catch (e) { /* audio unavailable: stay silent */ }
   }
 
   function click() { tone(640, 55, "triangle", 0.035); }
@@ -219,7 +219,7 @@ window.LoopSound = (function () {
     if (!btn) return;
     btn.setAttribute("aria-pressed", enabled ? "true" : "false");
     btn.setAttribute("aria-label", enabled ? "Mute narration and sounds" : "Unmute narration and sounds");
-    btn.title = enabled ? "Sound on — click to mute" : "Sound off — click to unmute";
+    btn.title = enabled ? "Sound on. Click to mute" : "Sound off. Click to unmute";
     var use = btn.querySelector("use");
     if (use) use.setAttribute("href", enabled ? "#i-sound-on" : "#i-sound-off");
   }

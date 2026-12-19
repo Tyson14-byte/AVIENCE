@@ -189,6 +189,20 @@ check("approve by helper forbidden", s == 403, f"{s} {b}")
 s, b, _ = call("POST", f"/api/service-requests/{req_id}/approve", {}, member="m_coord")
 check("approve by coordinator sets approved_by", s == 200 and b.get("approved_by") == "m_coord", f"{s} {b}")
 
+# --- health tracker (medicine + exercise, health-scope gated) -----------------
+s, b, _ = call("GET", "/api/health-tracker", member="m_iyer", params="?member_id=m_iyer")
+check("health tracker for elder: 4 entries, medicine+exercise summary", s == 200 and len(b.get("entries", [])) == 4 and b["summary"]["medicine_taken"] == 1 and b["summary"]["exercise_total"] == 2, f"{s} {b}")
+s, b, _ = call("GET", "/api/health-tracker", member="m_meera", params="?member_id=m_iyer")
+check("health tracker blocked without health scope", s == 403 and b.get("error", {}).get("code") == "FORBIDDEN_SCOPE", f"{s} {b}")
+s, b, _ = call("POST", "/api/health-tracker/ht_med_1300/check-in", {}, member="m_iyer")
+check("elder checks in lunch medicine", s == 200 and b.get("status") == "taken" and b.get("confirmed_by") == "m_iyer", f"{s} {b}")
+s, b, _ = call("POST", "/api/health-tracker/ht_med_1300/check-in", {}, member="m_iyer")
+check("double check-in rejected 409", s == 409, f"{s} {b}")
+s, b, _ = call("POST", "/api/care-graph/discover", {"category": "clinic", "locality": "Kothrud, Pune"}, member="m_coord")
+check("discover clinic returns a listing (doctor)", s == 200 and len(b.get("services", [])) >= 1, f"{s} {str(b)[:200]}")
+s, b, _ = call("POST", "/api/care-graph/discover", {"category": "hospital", "locality": "Kothrud, Pune"}, member="m_coord")
+check("discover hospital returns a listing (emergency)", s == 200 and len(b.get("services", [])) >= 1, f"{s} {str(b)[:200]}")
+
 # --- audit ---------------------------------------------------------------------
 s, b, _ = call("POST", "/api/audit/verify", {}, member="m_coord")
 check("audit chain verifies", s == 200 and b.get("valid") is True, f"{s} {b}")

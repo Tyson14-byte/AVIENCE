@@ -1,7 +1,7 @@
 /* ============================================================
-   Loop — horizontal slide deck.
-   The long page becomes slides (Hero, Problem, Loop, Demo,
-   Privacy, Escalation, Guardrails, Design, Footer=end).
+   Loop: horizontal slide deck.
+   The long page becomes slides (Hero, Problem, How it works,
+   Demo, Privacy and safety, Footer=end).
    Top-nav buttons, arrows, keyboard and swipes slide
    horizontally; the URL hash stays the source of truth so
    deep links (#demo) and Back/Forward keep working.
@@ -12,14 +12,28 @@
   var LABELS = {
     top: "Home",
     problem: "The problem",
-    how: "The loop",
-    demo: "Live walkthrough",
-    privacy: "Privacy",
-    escalation: "Escalation",
-    guardrails: "Guardrails",
-    design: "Under the hood",
-    footer: "Close the loop"
+    how: "How it works",
+    demo: "Live demo",
+    privacy: "Privacy and safety",
+    footer: "End"
   };
+
+  // Privacy, escalation steps and safety limits are one slide for judges:
+  // move the escalation and guardrails blocks into the privacy section.
+  function mergeSafetySections(main) {
+    var privacy = main.querySelector("#privacy");
+    if (!privacy) return;
+    var target = privacy.querySelector(".container") || privacy;
+    ["escalation", "guardrails"].forEach(function (id) {
+      var s = main.querySelector("#" + id);
+      if (!s) return;
+      var src = s.querySelector(".container") || s;
+      Array.prototype.slice.call(src.childNodes).forEach(function (n) {
+        target.appendChild(n);
+      });
+      s.remove();
+    });
+  }
 
   var track = null;
   var slides = [];
@@ -96,6 +110,7 @@
     var main = document.getElementById("main");
     var footer = document.querySelector("footer.footer");
     if (!main) return;
+    mergeSafetySections(main);
 
     track = document.createElement("div");
     track.className = "deck-track";

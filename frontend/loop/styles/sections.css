@@ -709,3 +709,32 @@
   max-width: 470px;
 }
 .footer-bottom .mono { font-size: 9px; color: #7f928a; white-space: nowrap; }
+
+.false-belief-note {
+  margin: 26px 0 34px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--muted);
+  max-width: 720px;
+}
+
+.how-steps-note {
+  margin-top: 26px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--muted);
+  max-width: 720px;
+}
+
+.safety-strip {
+  margin-top: 40px;
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255, 253, 248, 0.75);
+}
+
+.safety-strip h3 { font-size: 16px; margin-bottom: 8px; }
+.safety-strip p { font-size: 13.5px; line-height: 1.65; color: var(--muted); }
+
+.footer-tech { font-size: 11px; color: var(--dark-muted); }

@@ -1,5 +1,5 @@
 /* ============================================================
-   Loop — scenario data
+   Loop: scenario data
    ============================================================ */
 window.LOOP_DATA = (function () {
   "use strict";
@@ -47,14 +47,14 @@ window.LOOP_DATA = (function () {
   var FIELD_VALUES = {
     hours: "9–11am and 4–6pm. Please call before coming.",
     health: "Mild hypertension. Last BP 138/86 (Dr. Nair, 12 Nov).",
-    meds: "Amlodipine 5 mg at 8am — prescribed by Dr. Nair.",
+    meds: "Amlodipine 5 mg at 8am, prescribed by Dr. Nair.",
     location: "Flat 3B, Rose Court. Spare key with Dev."
   };
 
   var LOOP_STEPS = [
     {
       day: 0, time: "08:15", title: "Morning call missed",
-      feed: [{ actor: "system", text: "Morning call to Mr Rao — no answer.", tone: "warn" }],
+      feed: [{ actor: "system", text: "Morning call to Mr Rao: no answer.", tone: "warn" }],
       missed: 1, concern: 0,
       reason: "One missed call. Watching, not worrying yet.",
       visitLine: "No visit scheduled."
@@ -62,8 +62,8 @@ window.LOOP_DATA = (function () {
     {
       day: 1, time: "08:15", title: "Second call missed",
       feed: [
-        { actor: "system", text: "Second morning call — no answer.", tone: "warn" },
-        { actor: "loop", kind: "reason", text: "Two of two calls missed. No human has confirmed Mr Rao is okay since Sunday. Time to ask one specific person — not the group." }
+        { actor: "system", text: "Second morning call: no answer.", tone: "warn" },
+        { actor: "loop", kind: "reason", text: "Two of two calls missed. No human has confirmed Mr Rao is okay since Sunday. Time to ask one specific person, not the group." }
       ],
       missed: 2, concern: 1,
       reason: "2 of 2 calls missed. No confirmed contact since Sunday."
@@ -72,7 +72,7 @@ window.LOOP_DATA = (function () {
       day: 1, time: "08:40", title: "A specific ask",
       feed: [{ actor: "loop", text: "Morning, Dev. Mr Rao has missed two calls. Can you visit today before 6pm? Yes or no." }],
       tasks: [{ id: "visit", title: "Visit Mr Rao", owner: "Dev · neighbour", due: "Tue 18:00", status: "awaiting", note: "Waiting for a yes or no. A “maybe” will not be recorded as a commitment." }],
-      visitLine: "Visit requested from neighbour — awaiting a yes or no.",
+      visitLine: "Visit requested from neighbour, awaiting a yes or no.",
       concern: 1,
       reason: "One named person has been asked. Waiting for a clear answer."
     },
@@ -80,7 +80,7 @@ window.LOOP_DATA = (function () {
       day: 1, time: "08:42", title: "“I’ll try” is not a yes",
       feed: [
         { actor: "neighbour", text: "I’ll try to drop by after lunch." },
-        { actor: "loop", text: "Thanks. I need a clear yes or no so it doesn’t get lost — will you visit before 6pm?" }
+        { actor: "loop", text: "Thanks. I need a clear yes or no so it doesn’t get lost. Will you visit before 6pm?" }
       ],
       concern: 1,
       reason: "A “maybe” is recorded as unanswered, not as a plan."
@@ -88,11 +88,11 @@ window.LOOP_DATA = (function () {
     {
       day: 1, time: "08:43", title: "Commitment recorded",
       feed: [
-        { actor: "neighbour", text: "Yes — before 6." },
+        { actor: "neighbour", text: "Yes, before 6." },
         { actor: "loop", text: "Locked in: Dev, visit by 6pm. I’ll check back at 6:15.", tone: "good" }
       ],
-      tasks: [{ id: "visit", status: "promised", note: "One owner, one deadline. Promised — not yet confirmed." }],
-      visitLine: "Neighbour visit promised for Tue 6pm — not yet confirmed.",
+      tasks: [{ id: "visit", status: "promised", note: "One owner, one deadline. Promised, not yet confirmed." }],
+      visitLine: "Neighbour visit promised for Tue 6pm, not yet confirmed.",
       concern: 1,
       reason: "A promise now has a name and a deadline. Still no proof."
     },
@@ -120,7 +120,7 @@ window.LOOP_DATA = (function () {
       day: 2, time: "08:20", title: "Connect the dots",
       feed: [
         { actor: "loop", kind: "reason", text: "2 missed calls + 1 unconfirmed visit + daughter travelling + no confirmed contact since Sunday. This is a pattern, not a scheduling problem." },
-        { actor: "loop", text: "Escalating to Priya — the authorised contact. Sharing schedule and visit status only; health notes withheld.", tone: "alert" }
+        { actor: "loop", text: "Escalating to Priya, the authorised contact. Sharing schedule and visit status only; health notes withheld.", tone: "alert" }
       ],
       concern: 3,
       reason: "2 missed calls + 1 unconfirmed visit + no human confirmation in 48h.",
@@ -133,14 +133,14 @@ window.LOOP_DATA = (function () {
     {
       day: 2, time: "08:35", title: "Daughter authorises help",
       feed: [
-        { actor: "daughter", text: "I’m abroad until Sunday. Please ask Dr. Nair’s clinic to do a welfare call — I authorise it." },
+        { actor: "daughter", text: "I’m abroad until Sunday. Please ask Dr. Nair’s clinic to do a welfare call. I authorise it." },
         { actor: "loop", text: "Authorisation recorded. Contacting the clinic with the minimum needed: name, address, concern. No diagnosis." }
       ],
       concern: 3,
       reason: "Escalated to the authorised family contact. Clinic authorisation received."
     },
     {
-      day: 2, time: "08:40", title: "Clinic asked — yes or no",
+      day: 2, time: "08:40", title: "Clinic asked: yes or no",
       feed: [{ actor: "loop", text: "Welfare check requested by Priya (authorised contact). No confirmed contact since Sunday. Can a nurse call or visit today? Yes or no." }],
       tasks: [{ id: "clinic", title: "Welfare check", owner: "Nurse · Dr. Nair’s clinic", due: "Wed 17:00", status: "awaiting", note: "Waiting for a yes or no." }],
       concern: 3,
@@ -156,9 +156,9 @@ window.LOOP_DATA = (function () {
     {
       day: 2, time: "16:05", title: "Visit confirmed",
       feed: [
-        { actor: "nurse", text: "Visited Mr Rao. He’s okay — a little dehydrated. GP will call tomorrow. No emergency.", tone: "good" },
+        { actor: "nurse", text: "Visited Mr Rao. He’s okay, a little dehydrated. GP will call tomorrow. No emergency.", tone: "good" },
         { actor: "loop", text: "Visit confirmed by the clinic at 16:05. Closing the loop. Medical detail stays with the clinical team.", tone: "good" },
-        { actor: "loop", text: "Priya notified: visit confirmed. Dev told only that the visit is no longer needed — no health details." },
+        { actor: "loop", text: "Priya notified: visit confirmed. Dev told only that the visit is no longer needed. No health details." },
         { actor: "system", text: "Closed 55h after the first missed call: one confirmed visit, zero medical advice given.", tone: "good" }
       ],
       tasks: [
@@ -187,7 +187,7 @@ window.LOOP_DATA = (function () {
     },
     {
       day: 0, time: "09:20", title: "Neighbour assumes",
-      feed: [{ actor: "neighbour", text: "I’m sure he’s fine — but someone should pop by." }],
+      feed: [{ actor: "neighbour", text: "I’m sure he’s fine, but someone should pop by." }],
       missed: 2, concern: 0
     },
     {
@@ -223,7 +223,7 @@ window.LOOP_DATA = (function () {
       day: 2, time: "09:05", title: "And a privacy leak",
       feed: [
         { actor: "system", text: "The same thread contains Mr Rao’s health note. Five people can read it. There is no consent filter in a group chat.", tone: "alert" },
-        { actor: "system", text: "“Mild hypertension, last BP 138/86.” — visible to everyone in the group.", tone: "alert" }
+        { actor: "system", text: "“Mild hypertension, last BP 138/86.” Visible to everyone in the group.", tone: "alert" }
       ],
       overshare: true, concern: 3
     },

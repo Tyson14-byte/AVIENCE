@@ -11,23 +11,20 @@ No build step. Open `index.html` directly, or serve the folder:
 ```bash
 cd frontend/loop        # from the repository root
 python3 -m http.server 8765 --bind 127.0.0.1
-# → http://127.0.0.1:8765/
+# then open the local address printed by the server
 ```
 
-Google Fonts (Fraunces, Inter, IBM Plex Mono) load from the network; offline, the page falls back to system serif/sans/mono stacks.
+Google Fonts (Fraunces and Inter) load from the network; offline, the page falls back to system serif/sans stacks. Monospace is a system stack.
 
 ## What's on the page
 
 | # | Section | What it does |
 |---|---------|--------------|
-| — | Hero | Mr Rao's week at a glance, with a chat mock that shows the problem — and the badge "Promises are not proof." |
-| 01 | The problem | Three partial views, one blind spot; the false-assumption panel; group-chat vs. Loop comparison table. |
-| 02 | The loop | Notice → Assign → Commit → Verify → Escalate. |
-| 03 | Live walkthrough | The interactive demo: one week, two systems. |
-| 04 | Privacy | Interactive consent matrix; Mr Rao alone controls access. |
-| 05 | Escalation | The L0–L5 ladder with time thresholds and disclosure limits. |
-| 06 | Guardrails | Six hard rules the agent cannot cross. |
-| 07 | Under the hood | Architecture, design decisions and the task schema. |
+| — | Hero | One-line description, one button (Watch the demo), and a short "what we built" strip. |
+| — | The problem | Three plain points (no one sees the pattern, privacy, "someone" means no one), then the group-chat vs Loop table. |
+| — | How it works | Notice → Ask → Confirm → Follow up, in four steps. |
+| — | Live demo | The interactive demo: one week, two systems, voiced playback, health tracker, care finder. |
+| — | Privacy & safety | Interactive consent matrix, four escalation steps, and what Loop will not do. |
 
 ## The demo
 
@@ -62,8 +59,9 @@ frontend/loop/
 │   ├── app.js            demo engine, playback + narration script, consent, role views
 │   ├── sound.js          per-person spoken voices, voicemail beeps, UI tones, captions
 │   ├── deck.js           horizontal slide navigation for the top nav
-│   └── care.js           "Find care near Mr Rao" — Olostep via the API when connected,
-│                         labelled demo snapshots on the static page
+│   ├── care.js           "Find care near Mr Rao" — Olostep via the API when connected,
+│   │                     labelled demo snapshots on the static page
+│   └── health-tracker.js medicine + exercise tracker (API-backed, demo fallback)
 ├── DESIGN.md             design rationale and system rules
 └── README.md
 ```

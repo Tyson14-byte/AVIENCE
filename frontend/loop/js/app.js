@@ -1,5 +1,5 @@
 /* ============================================================
-   Loop — demo engine + consent
+   Loop: demo engine and consent
    ============================================================ */
 (function () {
   "use strict";
@@ -380,7 +380,7 @@
       '<div class="role-person"><span class="avatar lg">5</span><div><strong>Everyone in the group</strong>' +
       '<span>Same thread, same details</span></div><span class="role-count">all</span></div>' +
       '<div class="role-fields">' + rows + "</div>" +
-      '<p class="role-foot">Switching roles changes nothing here. In a group chat, everyone sees the thread — including health details.</p>';
+      '<p class="role-foot">Switching roles changes nothing here. In a group chat, everyone sees the thread, including health details.</p>';
   }
 
   function updateControls() {
@@ -420,7 +420,7 @@
       voicemail.push({ beep: true });
       voicemail.push({
         speaker: "rao", voicemail: true,
-        text: "Hello... this is Mr Rao. I missed your morning call. I am alright — just a little unsteady today. Please do not worry, I will call back."
+        text: "Hello... this is Mr Rao. I missed your morning call. I am alright, just a little unsteady today. Please do not worry, I will call back."
       });
     }
     var assigns = [];

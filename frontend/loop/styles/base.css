@@ -38,7 +38,7 @@
 
   --font-serif: "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
 
   --max: 1180px;
   --radius: 20px;
@@ -437,6 +437,36 @@ h1 em {
 }
 .hero-meta li { display: flex; align-items: center; gap: 7px; }
 .hero-meta .icon { width: 15px; height: 15px; color: var(--teal); }
+
+.lede-strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.hero-meta-line {
+  margin-top: 18px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.built-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin: 8px 0 64px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255, 253, 248, 0.72);
+}
+
+.built-strip div { display: flex; flex-direction: column; gap: 4px; }
+.built-strip strong { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--teal); }
+.built-strip span { font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+
+@media (max-width: 860px) {
+  .built-strip { grid-template-columns: 1fr 1fr; }
+}
 
 .hero-visual {
   position: relative;

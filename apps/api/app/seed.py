@@ -9,8 +9,8 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .db.engine import SessionLocal, create_tables, init_db
-from .db.models import (AuditEntry, Circle, Commitment, Consent, Member,
-                        Partner, Service)
+from .db.models import (AuditEntry, Circle, Commitment, Consent, HealthLog,
+                        Member, Partner, Service)
 from .services import care_graph, commitment as commitment_svc
 from .services import consent as consent_svc
 from .services import demo_clock
@@ -92,12 +92,40 @@ def seed(db: Session) -> None:
         c = db.get(Commitment, cid)
         commitment_svc.transition(db, cid, "accept", members[c.owner_id])
 
+    _insert_health_entries(db)
+
     for pid, name, category, verified, sponsored, disclosure in PARTNERS:
         db.add(Partner(id=pid, name=name, category=category, verified=verified,
                        sponsored=sponsored, disclosure=disclosure))
     db.flush()
 
     care_graph.ensure_seed_snapshots(db)
+    db.flush()
+
+
+def _insert_health_entries(db: Session) -> None:
+    """Today's medicine + exercise routine for the elder (idempotent).
+
+    Morning entries are already confirmed taken; later ones are scheduled."""
+    health_entries = [
+        ("ht_med_0800", "medicine", "Morning medicine",
+         "BP tablet after breakfast, as prescribed", _t("08:00"),
+         "taken", "m_iyer", _t("08:05")),
+        ("ht_med_1300", "medicine", "Lunch medicine",
+         "Tablet after lunch, as prescribed", _t("13:00"),
+         "scheduled", None, None),
+        ("ht_ex_0730", "exercise", "Morning walk",
+         "20-minute walk at a steady pace", _t("07:30"),
+         "taken", "m_iyer", _t("07:45")),
+        ("ht_ex_1700", "exercise", "Physio exercises",
+         "Chair exercises, 10 minutes", _t("17:00"),
+         "scheduled", None, None),
+    ]
+    for hid, kind, title, detail, sched, status, by, at in health_entries:
+        if db.get(HealthLog, hid) is None:
+            db.add(HealthLog(id=hid, circle_id="c1", elder_id="m_iyer", kind=kind,
+                             title=title, detail=detail, scheduled_at=sched,
+                             status=status, confirmed_by=by, confirmed_at=at))
     db.flush()
 
 
@@ -112,17 +140,24 @@ def counts(db: Session) -> dict:
         "consents": n(Consent),
         "commitments": n(Commitment),
         "partners": n(Partner),
+        "health_entries": n(HealthLog),
         "services": n(Service),
         "audit_entries": int(db.query(func.count(AuditEntry.seq)).scalar() or 0),
     }
 
 
 def ensure_seeded() -> bool:
-    """Create tables and seed iff the circle is absent. Returns True if seeded."""
+    """Create tables and seed iff the circle is absent. Returns True if seeded.
+
+    Existing DBs are backfilled idempotently (health entries + care
+    snapshots) so new tables/listings appear without a reset."""
     create_tables()
     db = SessionLocal()
     try:
         if db.get(Circle, "c1") is not None:
+            care_graph.ensure_seed_snapshots(db)
+            _insert_health_entries(db)
+            db.commit()
             return False
         seed(db)
         db.commit()

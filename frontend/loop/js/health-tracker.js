@@ -1,0 +1,149 @@
+/* ============================================================
+   Loop: health tracker for Mr Rao's daily routine.
+   Medicine and exercise entries are loaded from the API
+   (GET /api/health-tracker, health-scope gated server-side)
+   when the backend is connected; on the static page the
+   same seeded demo entries are shown and tracked locally.
+   Confirming an entry speaks in Mr Rao's voice.
+   ============================================================ */
+(function () {
+  "use strict";
+
+  var ELDER_ID = "m_iyer"; // backend elder member (Mr Rao in the site story)
+
+  var FALLBACK = [
+    { id: "ht_med_0800", kind: "medicine", title: "Morning medicine", detail: "BP tablet after breakfast, as prescribed", scheduled_at: "2026-12-19T08:00:00+05:30", status: "taken", confirmed_by: "m_iyer", confirmed_at: "2026-12-19T08:05:00+05:30" },
+    { id: "ht_med_1300", kind: "medicine", title: "Lunch medicine", detail: "Tablet after lunch, as prescribed", scheduled_at: "2026-12-19T13:00:00+05:30", status: "scheduled", confirmed_by: null, confirmed_at: null },
+    { id: "ht_ex_0730", kind: "exercise", title: "Morning walk", detail: "20-minute walk at a steady pace", scheduled_at: "2026-12-19T07:30:00+05:30", status: "taken", confirmed_by: "m_iyer", confirmed_at: "2026-12-19T07:45:00+05:30" },
+    { id: "ht_ex_1700", kind: "exercise", title: "Physio exercises", detail: "Chair exercises, 10 minutes", scheduled_at: "2026-12-19T17:00:00+05:30", status: "scheduled", confirmed_by: null, confirmed_at: null }
+  ];
+
+  var entries = [];
+  var backendLive = false;
+
+  function esc(str) {
+    return String(str == null ? "" : str).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function timeOf(iso) {
+    return iso && iso.length >= 16 ? iso.slice(11, 16) : "";
+  }
+
+  function entryHtml(e) {
+    var taken = e.status === "taken";
+    return '<div class="health-entry' + (taken ? " is-taken" : "") + '">' +
+      '<span class="health-time mono">' + esc(timeOf(e.scheduled_at)) + "</span>" +
+      '<div class="health-entry-main"><strong>' + esc(e.title) + "</strong>" +
+      '<span>' + esc(e.detail) + "</span></div>" +
+      (taken
+        ? '<span class="pill pill-dark-green">Taken</span>'
+        : '<button type="button" class="health-btn" data-health-checkin="' + esc(e.id) +
+          '" data-kind="' + esc(e.kind) + '">Mark taken</button>') +
+      "</div>";
+  }
+
+  function progressHtml(kind) {
+    var ofKind = entries.filter(function (e) { return e.kind === kind; });
+    var done = ofKind.filter(function (e) { return e.status === "taken"; }).length;
+    var pct = ofKind.length ? Math.round(done / ofKind.length * 100) : 0;
+    return '<div class="health-progress"><span>' + done + " of " + ofKind.length +
+      ' done</span><div class="health-bar"><span style="width:' + pct + '%"></span></div></div>';
+  }
+
+  function render(statusText) {
+    var med = document.getElementById("healthMedicine");
+    var ex = document.getElementById("healthExercise");
+    var status = document.getElementById("healthStatus");
+    if (!med || !ex) return;
+    med.innerHTML = entries.filter(function (e) { return e.kind === "medicine"; }).map(entryHtml).join("") +
+      progressHtml("medicine");
+    ex.innerHTML = entries.filter(function (e) { return e.kind === "exercise"; }).map(entryHtml).join("") +
+      progressHtml("exercise");
+    if (status && statusText) status.textContent = statusText;
+  }
+
+  function speakConfirmed(kind) {
+    if (!window.LoopSound) return;
+    window.LoopSound.unlock();
+    var text = kind === "exercise" ? "Walk done. Thank you." : "Taken. Thank you.";
+    window.LoopSound.narrate([{ speaker: "rao", text: text }]);
+    window.LoopSound.ping();
+  }
+
+  function findEntry(id) {
+    for (var i = 0; i < entries.length; i++) {
+      if (entries[i].id === id) return entries[i];
+    }
+    return null;
+  }
+
+  function markTaken(entry, btn) {
+    function applyLocal() {
+      entry.status = "taken";
+      entry.confirmed_by = ELDER_ID;
+      render(backendLive
+        ? "Confirmed. Loop shows Mr Rao's routine as up to date."
+        : "Confirmed on this page (demo data).");
+      speakConfirmed(entry.kind);
+    }
+    if (btn) { btn.disabled = true; btn.textContent = "Confirming…"; }
+    if (!backendLive) { applyLocal(); return; }
+    fetch("/api/health-tracker/" + encodeURIComponent(entry.id) + "/check-in", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Member-Id": ELDER_ID },
+      body: JSON.stringify({})
+    })
+      .then(function (resp) {
+        if (!resp.ok) throw new Error("check-in " + resp.status);
+        return resp.json();
+      })
+      .then(function (saved) {
+        entry.status = saved.status || "taken";
+        entry.confirmed_by = saved.confirmed_by || ELDER_ID;
+        entry.confirmed_at = saved.confirmed_at || null;
+        render("Confirmed with Loop. Thank you, Mr Rao.");
+        speakConfirmed(entry.kind);
+      })
+      .catch(function () {
+        backendLive = false;
+        applyLocal();
+      });
+  }
+
+  function init() {
+    var card = document.getElementById("healthMedicine");
+    if (!card) return;
+    document.addEventListener("click", function (e) {
+      var btn = e.target.closest ? e.target.closest("[data-health-checkin]") : null;
+      if (!btn || btn.disabled) return;
+      var entry = findEntry(btn.getAttribute("data-health-checkin"));
+      if (entry && entry.status !== "taken") markTaken(entry, btn);
+    });
+
+    fetch("/api/health-tracker?member_id=" + ELDER_ID, {
+      headers: { "X-Member-Id": ELDER_ID }
+    })
+      .then(function (resp) {
+        if (!resp.ok) throw new Error("tracker " + resp.status);
+        return resp.json();
+      })
+      .then(function (data) {
+        entries = data.entries || [];
+        backendLive = true;
+        render("Today's routine, live from Loop. Mr Rao confirms each item himself.");
+      })
+      .catch(function () {
+        entries = JSON.parse(JSON.stringify(FALLBACK));
+        backendLive = false;
+        render("Demo tracker shown on this page. Connect the backend to sync confirmations.");
+      });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();

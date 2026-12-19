@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Loop — care that closes the loop</title>
-  <meta name="description" content="A care-coordination agent that turns promises into confirmed actions, protects privacy, and escalates real concerns to the right person.">
+  <title>Loop: care coordination for older adults</title>
+  <meta name="description" content="Loop is a care coordinator for older adults living alone. It turns a willing neighbour, a travelling daughter and a busy clinic into one confirmed visit, with consent controlled by the older person.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d5c4f'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23bfe6d8' stroke-width='2.5'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles/base.css">
   <link rel="stylesheet" href="styles/sections.css">
@@ -48,17 +48,15 @@
 
   <header class="site-header" id="top">
     <div class="container nav">
-      <a class="brand" href="#top" aria-label="Loop — back to top">
+      <a class="brand" href="#top" aria-label="Loop: back to top">
         <span class="brand-mark"><svg class="icon"><use href="#i-loop"/></svg></span>
         <span>Loop</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
         <a href="#problem">Problem</a>
-        <a href="#how">The loop</a>
+        <a href="#how">How it works</a>
         <a href="#demo">Demo</a>
-        <a href="#privacy">Privacy</a>
-        <a href="#escalation">Escalation</a>
-        <a href="#design">Design</a>
+        <a href="#privacy">Privacy &amp; safety</a>
       </nav>
       <a class="btn btn-sm btn-primary" href="#demo" data-start-demo>Run the demo</a>
     </div>
@@ -69,21 +67,16 @@
       <div class="hero-glow" aria-hidden="true"></div>
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="eyebrow-dot"></span>A care-coordination agent</p>
-          <h1>Promises are not <em>proof.</em></h1>
-          <p class="lede">Mr Rao lives alone. His daughter is travelling, his neighbour is willing, his clinic is busy. Each sees a fragment. Loop connects the fragments, gives every promise one owner and one deadline — and doesn’t call it done until someone confirms it.</p>
+          <h1>Loop</h1>
+          <p class="lede lede-strong">A care coordinator that turns “I’ll try” into a confirmed visit.</p>
+          <p class="lede">Mr Rao lives alone. His daughter is travelling, a neighbour is willing, and his clinic is busy. Each of them sees only part of the picture. Loop connects them, gives each task one owner and one deadline, and marks it done only when someone confirms it.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#demo" data-start-demo>
-              Play the week
+              Watch the demo
               <svg class="icon"><use href="#i-arrow"/></svg>
             </a>
-            <a class="btn btn-ghost" href="#how">See the design</a>
           </div>
-          <ul class="hero-meta" aria-label="Principles">
-            <li><svg class="icon"><use href="#i-lock"/></svg>Consent-filtered views</li>
-            <li><svg class="icon"><use href="#i-users"/></svg>One owner per task</li>
-            <li><svg class="icon"><use href="#i-shield"/></svg>Never gives medical advice</li>
-          </ul>
+          <p class="hero-meta-line">Consent-controlled · One owner per task · No medical advice</p>
         </div>
 
         <div class="hero-visual" aria-label="Example conversation between Loop and Mr Rao's neighbour">
@@ -107,7 +100,7 @@
               </div>
               <div class="bubble person">
                 <span class="bubble-name">Dev · neighbour</span>
-                Yes — before 6.
+                Yes, before 6.
               </div>
               <div class="task-chip">
                 <div class="task-chip-top">
@@ -133,81 +126,62 @@
           </div>
         </div>
       </div>
+      <div class="container">
+        <div class="built-strip" aria-label="What we built">
+          <div><strong>Problem</strong><span>Shared care, unclear ownership. Nobody sees the whole picture.</span></div>
+          <div><strong>Approach</strong><span>One owner and one deadline per task. Confirmation before closure.</span></div>
+          <div><strong>Real</strong><span>Website, voiced demo, consent matrix, health tracker, Olostep care lookup.</span></div>
+          <div><strong>Simulated</strong><span>People, calls and messages are scripted. No real health data.</span></div>
+        </div>
+      </div>
     </section>
 
     <section class="section" id="problem">
       <div class="container">
         <div class="section-head">
-          <p class="eyebrow">01 · The problem</p>
-          <h2>Three people.<br>Three partial views.<br><em>One blind spot.</em></h2>
-          <p class="section-lede">The system doesn’t fail because people don’t care. It fails because care is split across people who each see only one piece — and nobody holds the whole.</p>
+          <p class="eyebrow">The problem</p>
+          <h2>Care is shared, but responsibility isn’t.</h2>
         </div>
 
         <div class="problem-grid">
           <article class="problem-card">
             <div class="problem-top">
-              <span class="mono">01</span>
               <span class="problem-icon"><svg class="icon"><use href="#i-dots"/></svg></span>
             </div>
-            <h3>The dots don’t connect</h3>
-            <p>Priya sees one missed call. Dev sees another. Only the sum — repeated misses plus an unconfirmed visit — is a warning. Nobody holds the sum.</p>
+            <h3>No one sees the pattern</h3>
+            <p>Priya sees one missed call. Dev sees another. Only together do they signal a problem.</p>
           </article>
           <article class="problem-card">
             <div class="problem-top">
-              <span class="mono">02</span>
               <span class="problem-icon"><svg class="icon"><use href="#i-lock"/></svg></span>
             </div>
-            <h3>Privacy isn’t binary</h3>
-            <p>Dev is willing to help, but he doesn’t need Mr Rao’s medical history. Mr Rao wants to share visiting hours, not his health record. Consent has to be granular.</p>
+            <h3>Privacy isn’t all or nothing</h3>
+            <p>A neighbour can help without seeing medical records. Dev can visit without seeing health notes, medicines, or where the spare key is kept.</p>
           </article>
           <article class="problem-card">
             <div class="problem-top">
-              <span class="mono">03</span>
               <span class="problem-icon"><svg class="icon"><use href="#i-users"/></svg></span>
             </div>
-            <h3>“Someone” is nobody</h3>
-            <p>Ask a group “can someone check on him?” and everyone waits for someone else. Responsibility dissolves in the plural.</p>
+            <h3>“Someone” means no one</h3>
+            <p>When a group is asked to help, each person assumes another will.</p>
           </article>
         </div>
 
-        <div class="assumption-panel" id="failure">
-          <div class="assumption-quote">
-            <p class="eyebrow light">The real failure</p>
-            <blockquote>“I thought someone had visited.”</blockquote>
-            <p>By evening, Priya believes the visit happened. Dev said he would go. Nobody confirmed that he did. The danger is not silence — it is a false belief that someone acted.</p>
-          </div>
-          <div class="assumption-diagram" aria-label="The gap between belief and record">
-            <div class="belief">
-              <span class="mono">In Priya’s head</span>
-              <strong>Dev visited. Dad is fine.</strong>
-              <span class="pill pill-amber">Assumed</span>
-            </div>
-            <div class="gap-line"><span></span><span class="mono">the gap</span><span></span></div>
-            <div class="belief belief-fact">
-              <span class="mono">In the record</span>
-              <strong>Visit unconfirmed. No contact since Sunday.</strong>
-              <span class="pill pill-red">Unverified</span>
-            </div>
-          </div>
-        </div>
+        <p class="false-belief-note">The result is a false belief that someone has already acted. By evening, Priya assumes Dev visited, but nobody confirmed it.</p>
 
         <div class="compare" id="compare">
-          <div class="compare-head">
-            <h3>Why a group chat doesn’t fix it</h3>
-            <p>A group chat moves information. It does not move responsibility.</p>
-          </div>
           <p class="scroll-hint">Swipe sideways to compare →</p>
           <div class="table-scroll">
             <table class="compare-table">
               <thead>
-                <tr><th scope="col">The question</th><th scope="col">Group chat</th><th scope="col" class="col-loop">Loop</th></tr>
+                <tr><th scope="col"><span class="sr-only">Area</span></th><th scope="col">Group chat</th><th scope="col" class="col-loop">Loop</th></tr>
               </thead>
               <tbody>
-                <tr><th scope="row">Who owns it?</th><td>“Someone”</td><td class="col-loop">One named person</td></tr>
-                <tr><th scope="row">When is it due?</th><td>No deadline</td><td class="col-loop">A recorded time</td></tr>
-                <tr><th scope="row">What does silence mean?</th><td>Assumed done</td><td class="col-loop">Unconfirmed → escalate</td></tr>
-                <tr><th scope="row">Who sees the details?</th><td>Everyone in the group</td><td class="col-loop">Purpose-bound views</td></tr>
-                <tr><th scope="row">What’s the record?</th><td>A scroll of messages</td><td class="col-loop">An auditable ledger</td></tr>
+                <tr><th scope="row">Owner</th><td>“Someone”</td><td class="col-loop">One named person</td></tr>
+                <tr><th scope="row">Deadline</th><td>None</td><td class="col-loop">Recorded time</td></tr>
+                <tr><th scope="row">Silence means</th><td>Assumed done</td><td class="col-loop">Unconfirmed, so follow up</td></tr>
+                <tr><th scope="row">Who sees details</th><td>Everyone</td><td class="col-loop">Only what each person is allowed</td></tr>
+                <tr><th scope="row">Record</th><td>Scrolling messages</td><td class="col-loop">Auditable log</td></tr>
               </tbody>
             </table>
           </div>
@@ -218,47 +192,34 @@
     <section class="section section-alt" id="how">
       <div class="container">
         <div class="section-head">
-          <p class="eyebrow">02 · The loop</p>
-          <h2>A promise becomes a plan.<br>A plan becomes <em>proof.</em></h2>
-          <p class="section-lede">The agent runs a loop, not a broadcast. Every pass either closes the task or raises the concern. Nothing is assumed.</p>
+          <p class="eyebrow">How it works</p>
+          <h2>From a missed call to a confirmed visit.</h2>
         </div>
 
         <ol class="loop-flow">
           <li class="loop-step">
             <div class="loop-step-top"><span class="loop-num">1</span><svg class="icon"><use href="#i-dots"/></svg></div>
             <h3>Notice</h3>
-            <p>Correlate calls, replies and visit status across days and people. One missed call is noise; a pattern is a signal.</p>
+            <p>Loop compares missed calls, replies and visit status across days and people.</p>
           </li>
           <li class="loop-step">
             <div class="loop-step-top"><span class="loop-num">2</span><svg class="icon"><use href="#i-users"/></svg></div>
-            <h3>Assign</h3>
-            <p>Ask one named person. Replace “someone should” with “will you, by when?”</p>
+            <h3>Ask</h3>
+            <p>It asks one named person, with a deadline: “Can you visit before 6? Yes or no.”</p>
           </li>
           <li class="loop-step">
             <div class="loop-step-top"><span class="loop-num">3</span><svg class="icon"><use href="#i-clipboard"/></svg></div>
-            <h3>Commit</h3>
-            <p>Record a yes, a deadline and a definition of done. A “maybe” stays unanswered.</p>
+            <h3>Confirm</h3>
+            <p>A “yes” is recorded with a deadline. A “maybe” stays unanswered.</p>
           </li>
           <li class="loop-step">
             <div class="loop-step-top"><span class="loop-num">4</span><svg class="icon"><use href="#i-check"/></svg></div>
-            <h3>Verify</h3>
-            <p>Follow up at the deadline. Silence is unconfirmed, never done.</p>
-          </li>
-          <li class="loop-step">
-            <div class="loop-step-top"><span class="loop-num">5</span><svg class="icon"><use href="#i-alert"/></svg></div>
-            <h3>Escalate</h3>
-            <p>If the loop stays open, tell the authorised human — with only the details they’re allowed to see.</p>
+            <h3>Follow up</h3>
+            <p>At the deadline, Loop checks. No reply means unconfirmed, and it escalates.</p>
           </li>
         </ol>
 
-        <div class="principle-strip">
-          <span>The model proposes.</span>
-          <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
-          <span>The ledger decides.</span>
-          <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
-          <span>A human confirms.</span>
-          <span class="principle-note">Every state change is written to an audit log.</span>
-        </div>
+        <p class="how-steps-note">Messages are drafted by the system. A task ledger records what is true. A person confirms anything important.</p>
       </div>
     </section>
 
@@ -266,9 +227,9 @@
       <div class="container">
         <div class="demo-head">
           <div class="demo-head-copy">
-            <p class="eyebrow light">03 · Live walkthrough</p>
-            <h2>One week with Mr Rao.</h2>
-            <p>Same events. Two systems. Watch what changes when a promise gets an owner.</p>
+            <p class="eyebrow light">Live demo</p>
+            <h2>One week with Mr Rao</h2>
+            <p>Compare what happens in a group chat and in Loop. All people and events are fictional.</p>
           </div>
           <div class="mode-switch" role="group" aria-label="Demo mode">
             <button class="mode-btn active" type="button" data-mode="loop" aria-pressed="true">With Loop</button>
@@ -291,7 +252,7 @@
             <button id="nextBtn" class="tool-btn" aria-label="Next step" title="Next">
               <svg class="icon"><use href="#i-next"/></svg>
             </button>
-            <button id="soundBtn" class="tool-btn" type="button" aria-pressed="true" aria-label="Mute narration and sounds" title="Sound on — click to mute">
+            <button id="soundBtn" class="tool-btn" type="button" aria-pressed="true" aria-label="Mute narration and sounds" title="Sound on. Click to mute">
               <svg class="icon"><use href="#i-sound-on"/></svg>
             </button>
           </div>
@@ -338,6 +299,28 @@
           </section>
         </div>
 
+        <section class="d-card health-card" aria-label="Health tracker">
+          <div class="d-card-head">
+            <h3>Health tracker</h3>
+            <span class="mono subtle">today · medicine and exercise</span>
+          </div>
+          <p class="care-intro">
+            Mr Rao confirms each medicine and exercise himself. Loop follows up if one is missed.
+            These details follow his consent settings: only people he allows can see them.
+          </p>
+          <div class="health-grid">
+            <div class="health-col">
+              <h4>Medicine</h4>
+              <div id="healthMedicine"><p class="care-empty">Loading today’s tracker…</p></div>
+            </div>
+            <div class="health-col">
+              <h4>Exercise</h4>
+              <div id="healthExercise"><p class="care-empty">Loading today’s tracker…</p></div>
+            </div>
+          </div>
+          <p class="health-status" id="healthStatus" aria-live="polite"></p>
+        </section>
+
         <section class="d-card care-card" aria-label="Find care near Mr Rao">
           <div class="d-card-head">
             <h3>Find care near Mr Rao</h3>
@@ -346,7 +329,7 @@
           <p class="care-intro">
             If he does not respond, Loop looks up a nearby <strong>pharmacy</strong> (medicine),
             <strong>doctor / clinic</strong>, or <strong>hospital</strong> and shares it with the
-            neighbour, daughter and coordinator — public details only, never his health notes.
+            neighbour, daughter and coordinator. Public details only, never his health notes.
             In a real emergency call <strong>112</strong> or <strong>108</strong> now.
           </p>
           <div class="care-actions">
@@ -361,7 +344,7 @@
             </button>
           </div>
           <div class="care-results" id="careResults" aria-live="polite">
-            <p class="care-empty">Nothing searched yet — this panel spends no Olostep credits until a button is pressed.</p>
+            <p class="care-empty">Nothing searched yet. This panel spends no Olostep credits until a button is pressed.</p>
           </div>
         </section>
 
@@ -376,10 +359,10 @@
       <div class="container">
         <div class="section-head split">
           <div>
-            <p class="eyebrow">04 · Privacy</p>
-            <h2>Mr Rao decides<br><em>who sees what.</em></h2>
+            <p class="eyebrow">Privacy and safety</p>
+            <h2>Mr Rao decides who sees what.</h2>
           </div>
-          <p class="section-lede">Consent is not a signup checkbox. It is a per-person, per-purpose grant that Mr Rao can change at any time. The agent shares the minimum needed to close the loop — and nothing else.</p>
+          <p class="section-lede">He chooses, for each person and each purpose, what they can see. He can change this at any time, and every change is logged. Dev sees visiting hours and his task. He does not see health notes, medicines or where the spare key is kept.</p>
         </div>
 
         <div class="consent-card">
@@ -402,80 +385,43 @@
           </div>
         </div>
 
-        <div class="privacy-principles">
-          <article class="mini-card">
-            <svg class="icon"><use href="#i-eye-off"/></svg>
-            <h3>Minimum necessary</h3>
-            <p>Dev gets visiting hours and a task. He does not get diagnoses, medicines or the spare-key location unless Mr Rao allows it.</p>
-          </article>
-          <article class="mini-card">
-            <svg class="icon"><use href="#i-shield"/></svg>
-            <h3>Purpose-bound</h3>
-            <p>Priya’s view is for care coordination. Dr. Nair’s view is for clinical care. Same record, different lenses.</p>
-          </article>
-          <article class="mini-card">
-            <svg class="icon"><use href="#i-key"/></svg>
-            <h3>Revocable and audited</h3>
-            <p>Every grant and revocation is logged. Mr Rao can see who looked, when, and why — and take access back.</p>
-          </article>
-        </div>
       </div>
     </section>
 
     <section class="section section-alt" id="escalation">
       <div class="container escalation-grid">
         <div class="escalation-copy">
-          <p class="eyebrow">05 · Escalation</p>
-          <h2>Worry travels<br>to the <em>right person.</em></h2>
-          <p class="section-lede">Escalation is a ladder, not a panic button. Each rung has a time threshold, a named recipient and a disclosure limit.</p>
-          <div class="callout-small">
-            <svg class="icon"><use href="#i-alert"/></svg>
-            <p><strong>No silent jumps.</strong> The agent never skips a rung without recording why. Emergency services are a human-confirmed last resort.</p>
-          </div>
-          <p class="aside-note">Loop coordinates care. It does not diagnose, change medication or decide that someone is fine. Clinicians do that.</p>
+          <h3>How concerns are escalated</h3>
+          <p class="section-lede">If there is an immediate danger, a person confirms before emergency services are called.</p>
         </div>
 
         <ol class="ladder">
           <li class="ladder-item">
-            <span class="lvl">L0</span>
+            <span class="lvl">1</span>
             <div class="ladder-body">
-              <div class="ladder-top"><h3>Notice</h3><span class="mono">continuous</span></div>
-              <p>Correlate signals across people and days. No message yet — just a pattern.</p>
+              <div class="ladder-top"><h3>Remind</h3></div>
+              <p>Remind the person who made the promise.</p>
             </div>
           </li>
           <li class="ladder-item">
-            <span class="lvl">L1</span>
+            <span class="lvl">2</span>
             <div class="ladder-body">
-              <div class="ladder-top"><h3>Nudge the owner</h3><span class="mono">0–2h</span></div>
-              <p>Re-ask the person who promised. Offer a reschedule. Keep it between the two of you.</p>
-            </div>
-          </li>
-          <li class="ladder-item">
-            <span class="lvl">L2</span>
-            <div class="ladder-body">
-              <div class="ladder-top"><h3>Ask a backup</h3><span class="mono">2–6h</span></div>
-              <p>Ask one other consented person. Never a group blast — one name, one question.</p>
+              <div class="ladder-top"><h3>Ask a backup</h3></div>
+              <p>Ask one backup person.</p>
             </div>
           </li>
           <li class="ladder-item is-key">
-            <span class="lvl">L3</span>
+            <span class="lvl">3</span>
             <div class="ladder-body">
-              <div class="ladder-top"><h3>Authorised family</h3><span class="mono">6–24h</span></div>
-              <p>Share schedule and task status only. Withhold clinical detail unless consent says otherwise.</p>
+              <div class="ladder-top"><h3>Inform family</h3></div>
+              <p>Inform authorised family, with only schedule and task status.</p>
             </div>
           </li>
           <li class="ladder-item is-key">
-            <span class="lvl">L4</span>
+            <span class="lvl">4</span>
             <div class="ladder-body">
-              <div class="ladder-top"><h3>Clinician</h3><span class="mono">24h+ or health signal</span></div>
-              <p>Route health signals to the clinic. A clinician decides the next step, not the agent.</p>
-            </div>
-          </li>
-          <li class="ladder-item is-emergency">
-            <span class="lvl">L5</span>
-            <div class="ladder-body">
-              <div class="ladder-top"><h3>Emergency</h3><span class="mono">immediate</span></div>
-              <p>If there is an immediate threat to life, call emergency services and the family. A human confirms.</p>
+              <div class="ladder-top"><h3>Route to clinic</h3></div>
+              <p>Route health concerns to the clinic. Clinicians decide next steps.</p>
             </div>
           </li>
         </ol>
@@ -484,131 +430,9 @@
 
     <section class="section" id="guardrails">
       <div class="container">
-        <div class="section-head">
-          <p class="eyebrow">06 · Guardrails</p>
-          <h2>Helpful, with <em>hard edges.</em></h2>
-          <p class="section-lede">Trust comes from what the agent refuses to do. These are not settings — they are constraints.</p>
-        </div>
-        <div class="guard-grid">
-          <article class="guard-card">
-            <span class="guard-icon"><svg class="icon"><use href="#i-shield"/></svg></span>
-            <h3>No diagnosis, ever</h3>
-            <p>Loop can say “a nurse should check”. It cannot say what is wrong or what to take.</p>
-          </article>
-          <article class="guard-card">
-            <span class="guard-icon"><svg class="icon"><use href="#i-check"/></svg></span>
-            <h3>Yes or no</h3>
-            <p>A “maybe” is recorded as unanswered. It never becomes a commitment.</p>
-          </article>
-          <article class="guard-card">
-            <span class="guard-icon"><svg class="icon"><use href="#i-users"/></svg></span>
-            <h3>One owner</h3>
-            <p>Every task has exactly one name and one deadline. No shared responsibility.</p>
-          </article>
-          <article class="guard-card">
-            <span class="guard-icon"><svg class="icon"><use href="#i-eye-off"/></svg></span>
-            <h3>Minimum disclosure</h3>
-            <p>Alerts are filtered by consent. The neighbour learns a visit is covered, not why.</p>
-          </article>
-          <article class="guard-card">
-            <span class="guard-icon"><svg class="icon"><use href="#i-key"/></svg></span>
-            <h3>Human override</h3>
-            <p>Mr Rao, his daughter or his clinician can pause the agent, reassign a task or revoke access.</p>
-          </article>
-          <article class="guard-card">
-            <span class="guard-icon"><svg class="icon"><use href="#i-clipboard"/></svg></span>
-            <h3>Full audit</h3>
-            <p>Every question, answer, alert and permission change is written down and visible to Mr Rao.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-alt" id="design">
-      <div class="container">
-        <div class="section-head">
-          <p class="eyebrow">07 · Under the hood</p>
-          <h2>A small system with<br><em>strict rules.</em></h2>
-          <p class="section-lede">A language model writes the questions. A deterministic ledger decides what is true. A policy engine decides who may see it.</p>
-        </div>
-
-        <div class="arch" aria-label="System architecture">
-          <div class="arch-col">
-            <span class="arch-label mono">Signals</span>
-            <div class="arch-node"><svg class="icon"><use href="#i-phone"/></svg><span>Missed calls</span></div>
-            <div class="arch-node"><svg class="icon"><use href="#i-message"/></svg><span>Replies</span></div>
-            <div class="arch-node"><svg class="icon"><use href="#i-check"/></svg><span>Visit confirmations</span></div>
-            <div class="arch-node"><svg class="icon"><use href="#i-heart"/></svg><span>Clinic updates</span></div>
-          </div>
-          <div class="arch-arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></div>
-          <div class="arch-col arch-core">
-            <span class="arch-label mono">Coordinator</span>
-            <div class="arch-node arch-node-core"><svg class="icon"><use href="#i-message"/></svg><span>Planner <em>drafts questions</em></span></div>
-            <div class="arch-node arch-node-core"><svg class="icon"><use href="#i-clipboard"/></svg><span>Task ledger <em>holds state</em></span></div>
-            <div class="arch-node arch-node-core"><svg class="icon"><use href="#i-alert"/></svg><span>Escalation policy <em>sets thresholds</em></span></div>
-            <div class="arch-node arch-node-core"><svg class="icon"><use href="#i-lock"/></svg><span>Consent filter <em>limits disclosure</em></span></div>
-          </div>
-          <div class="arch-arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></div>
-          <div class="arch-col">
-            <span class="arch-label mono">People</span>
-            <div class="arch-node"><span class="avatar xs">MR</span><span>Mr Rao <em>controls access</em></span></div>
-            <div class="arch-node"><span class="avatar xs">PR</span><span>Priya <em>authorised family</em></span></div>
-            <div class="arch-node"><span class="avatar xs">DV</span><span>Dev <em>practical help</em></span></div>
-            <div class="arch-node"><span class="avatar xs">DN</span><span>Clinic <em>clinical care</em></span></div>
-          </div>
-        </div>
-        <p class="arch-caption"><span class="mono">rule</span> The model proposes. The ledger decides. A human confirms.</p>
-
-        <div class="design-grid">
-          <div class="decisions">
-            <h3>Design decisions</h3>
-            <ul>
-              <li>
-                <span class="mono">01</span>
-                <div><strong>The ledger is the source of truth.</strong><p>Not the model’s memory. Tasks move through explicit states, and every transition is written down.</p></div>
-              </li>
-              <li>
-                <span class="mono">02</span>
-                <div><strong>One owner, one deadline.</strong><p>A task cannot be assigned to a group. The data model makes “someone” impossible.</p></div>
-              </li>
-              <li>
-                <span class="mono">03</span>
-                <div><strong>Consent at read time.</strong><p>The filter runs when a view is built, not just when data is stored. Revoking access changes the very next read.</p></div>
-              </li>
-              <li>
-                <span class="mono">04</span>
-                <div><strong>Rules before urgency.</strong><p>Escalation thresholds are policy, not vibes. The model can add context; it cannot skip a rung.</p></div>
-              </li>
-              <li>
-                <span class="mono">05</span>
-                <div><strong>Humans own health decisions.</strong><p>The agent can route a concern to a clinician. It cannot assess, advise or prescribe.</p></div>
-              </li>
-            </ul>
-          </div>
-
-          <div class="code-card">
-            <div class="code-head">
-              <span class="mono">task.json</span>
-              <span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            </div>
-<pre><code>{
-  <span class="tok-key">"id"</span>: <span class="tok-str">"task_01"</span>,
-  <span class="tok-key">"owner"</span>: <span class="tok-str">"dev"</span>,
-  <span class="tok-key">"promise"</span>: <span class="tok-str">"visit before 18:00"</span>,
-  <span class="tok-key">"status"</span>: <span class="tok-str">"promised"</span>,   <span class="tok-com">// → confirmed</span>
-  <span class="tok-key">"confirmed_by"</span>: <span class="tok-null">null</span>,
-  <span class="tok-key">"visible_to"</span>: [<span class="tok-str">"rao"</span>, <span class="tok-str">"priya"</span>, <span class="tok-str">"dev"</span>],
-  <span class="tok-key">"audit"</span>: [
-    <span class="tok-str">"asked 08:40"</span>,
-    <span class="tok-str">"yes 08:43"</span>,
-    <span class="tok-str">"followed up 18:15"</span>
-  ]
-}</code></pre>
-            <div class="code-foot">
-              <svg class="icon"><use href="#i-lock"/></svg>
-              Health details are stored separately and never attached to the visit task.
-            </div>
-          </div>
+        <div class="safety-strip">
+          <h3>What Loop will not do</h3>
+          <p>Loop will not diagnose, advise on medication, or decide that someone is fine. A “maybe” is recorded as unanswered, alerts are filtered by consent, and every question, answer and permission change is written to an audit log that Mr Rao can see. Mr Rao, his daughter or his clinician can pause the agent, reassign a task or revoke access.</p>
         </div>
       </div>
     </section>
@@ -617,24 +441,13 @@
 
   <footer class="footer" id="footer">
     <div class="container">
-      <div class="footer-cta">
-        <div>
-          <p class="eyebrow light">The takeaway</p>
-          <h2>Close the loop.</h2>
-          <p>A promise is a start. A confirmation is care.</p>
-        </div>
-        <a class="btn btn-light" href="#demo" data-start-demo>
-          Run the week again
-          <svg class="icon"><use href="#i-arrow"/></svg>
-        </a>
-      </div>
       <div class="footer-bottom">
         <a class="brand brand-light" href="#top">
           <span class="brand-mark"><svg class="icon"><use href="#i-loop"/></svg></span>
           <span>Loop</span>
         </a>
-        <p>Loop is a design prototype for the Mr Rao scenario. Fictional people, simulated events, no real health data.</p>
-        <p class="mono">No diagnosis · One owner · Consent first</p>
+        <p>Loop is a prototype. All people and events are fictional and no real health data is used.</p>
+        <p class="footer-tech">Built with Python (FastAPI), SQLite and the Olostep API. Consent checks run on the server on every request.</p>
       </div>
     </div>
   </footer>
@@ -643,6 +456,7 @@
   <script src="js/sound.js" defer></script>
   <script src="js/deck.js" defer></script>
   <script src="js/care.js" defer></script>
+  <script src="js/health-tracker.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>
 </html>

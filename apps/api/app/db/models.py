@@ -116,6 +116,24 @@ class Concern(Base):
     created_at: Mapped[str] = mapped_column(String, nullable=False)
 
 
+class HealthLog(Base):
+    """Daily health-routine entries for the elder: medicine + exercise.
+
+    Details are health data: reads/check-ins require the elder themself or a
+    member holding `health` consent scope (enforced in the API layer)."""
+    __tablename__ = "health_log"
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    circle_id: Mapped[str] = mapped_column(ForeignKey("circle.id"), nullable=False)
+    elder_id: Mapped[str] = mapped_column(ForeignKey("member.id"), nullable=False)
+    kind: Mapped[str] = mapped_column(String, nullable=False)  # medicine|exercise
+    title: Mapped[str] = mapped_column(String, nullable=False)
+    detail: Mapped[str] = mapped_column(String, default="")
+    scheduled_at: Mapped[str] = mapped_column(String, nullable=False)
+    status: Mapped[str] = mapped_column(String, default="scheduled")  # scheduled|taken
+    confirmed_by: Mapped[str] = mapped_column(String, nullable=True)
+    confirmed_at: Mapped[str] = mapped_column(String, nullable=True)
+
+
 class Service(Base):
     __tablename__ = "service"
     id: Mapped[str] = mapped_column(String, primary_key=True)

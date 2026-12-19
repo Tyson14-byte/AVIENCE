@@ -1,5 +1,5 @@
 /* ============================================================
-   Loop — "Find care near Mr Rao" (Olostep-backed when the
+   Loop: "Find care near Mr Rao" (Olostep-backed when the
    backend is connected at the same origin; labelled demo
    snapshots when running as a static page, e.g. GitHub Pages).
 
@@ -33,8 +33,26 @@
         sources: [{ url: "https://www.medplus.in/" }]
       }
     ],
-    clinic: [],
-    hospital: []
+    clinic: [
+      {
+        name: "GP Clinic listing — Kothrud (Practo)",
+        phone: "+91-20-4890-0103",
+        address: "Paud Road, Kothrud, Pune",
+        hours: "Open 10:00-20:00",
+        verified: false, fallback: true,
+        sources: [{ url: "https://www.practo.com/" }]
+      }
+    ],
+    hospital: [
+      {
+        name: "Manipal Hospitals — nearest to Kothrud",
+        phone: "+91-20-4890-0104",
+        address: "Baner, Pune, near Kothrud",
+        hours: "Emergency open 24x7",
+        verified: false, fallback: true,
+        sources: [{ url: "https://www.manipalhospitals.com/" }]
+      }
+    ]
   };
 
   var LABELS = {
@@ -74,7 +92,7 @@
       (svc.hours ? ' · <span>' + esc(svc.hours) + "</span>" : "") + "</p>" +
       (svc.address ? '<p class="care-meta subtle">' + esc(svc.address) + "</p>" : "") +
       (missing.length ? '<p class="care-meta warn">Still missing: ' + esc(missing.join(", ")) +
-        " — call to confirm before you go.</p>" : "") +
+        ". Call to confirm before you go.</p>" : "") +
       (source ? '<p class="care-meta">' + source + "</p>" : "") +
       "</article>";
   }
@@ -89,7 +107,7 @@
         " near " + esc(LOCALITY) + ' yet. ' +
         (category === "hospital"
           ? "In a real emergency call <strong>112</strong> or <strong>108</strong> now."
-          : "If this is urgent, call the clinic directly — or 112 / 108 in an emergency.") +
+          : "If this is urgent, call the clinic directly, or 112 / 108 in an emergency.") +
         "</p>";
       return;
     }
@@ -101,7 +119,7 @@
     renderServices(
       category,
       services,
-      why + " Showing the labelled demo snapshots instead — connect the backend (Render) for live Olostep results."
+      why + " Showing the labelled demo snapshots instead. Connect the backend (Render) for live Olostep results."
     );
   }
 
@@ -135,8 +153,12 @@
       })
       .then(function (data) {
         var services = data.services || [];
+        if (!services.length) {
+          renderFallback(category, "No live listing returned for " + label.short + " near " + LOCALITY + " yet.");
+          return;
+        }
         var meta = data.fallback
-          ? "Olostep has no live key on the server yet — these are labelled demo snapshots (fallback), nothing fabricated."
+          ? "Olostep has no live key on the server yet. These are labelled demo snapshots (fallback), nothing fabricated."
           : "Live Olostep results for " + LOCALITY + " · lookup logged (credits on the API panel).";
         if (data.call_id) meta += " Call " + data.call_id + ".";
         renderServices(category, services, meta);
