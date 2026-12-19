@@ -1,0 +1,29 @@
+# dependencies / builds
+node_modules/
+dist/
+build/
+.next/
+out/
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# logs / databases
+*.log
+*.sqlite
+*.db
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
