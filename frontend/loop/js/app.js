@@ -653,7 +653,6 @@
     if (sim.playing) { pause(); return; }
     var S = sound();
     if (S) S.unlock();
-    else audio.unlock();
     var steps = STEPS[sim.mode];
     if (sim.current >= steps.length - 1) {
       sim.current = 0;
