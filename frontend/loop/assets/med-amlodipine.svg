@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Blister pack of tablets on warm paper">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f0e6"/><stop offset="1" stop-color="#eae0cf"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".38" r=".6"><stop offset="0" stop-color="#fffaf1"/><stop offset="1" stop-color="#fffaf1" stop-opacity="0"/></radialGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="16"/></filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="400" cy="280" r="250" fill="url(#glow)"/>
+  <ellipse cx="400" cy="452" rx="210" ry="30" fill="#4b4f3f" opacity=".14" filter="url(#soft)"/>
+  <g transform="rotate(-8 400 300)">
+    <rect x="220" y="180" width="360" height="240" rx="26" fill="#f8f3e9" stroke="#ddd0b9" stroke-width="3"/>
+    <g fill="#e9ddc5" stroke="#d6c6a9" stroke-width="2">
+      <circle cx="290" cy="240" r="22"/><circle cx="360" cy="240" r="22"/><circle cx="430" cy="240" r="22"/><circle cx="500" cy="240" r="22"/>
+      <circle cx="290" cy="310" r="22"/><circle cx="360" cy="310" r="22"/><circle cx="430" cy="310" r="22"/><circle cx="500" cy="310" r="22"/>
+      <circle cx="290" cy="380" r="22"/><circle cx="360" cy="380" r="22"/>
+    </g>
+    <g fill="#cbb68f">
+      <circle cx="290" cy="240" r="9"/><circle cx="430" cy="240" r="9"/><circle cx="360" cy="310" r="9"/><circle cx="500" cy="310" r="9"/><circle cx="290" cy="380" r="9"/>
+    </g>
+  </g>
+  <g transform="rotate(14 600 430)">
+    <ellipse cx="600" cy="440" rx="30" ry="20" fill="#e4d5b8" stroke="#d2bf9d" stroke-width="2"/>
+    <path d="M585 440h30" stroke="#c3ad86" stroke-width="2"/>
+  </g>
+  <g transform="rotate(-20 205 430)">
+    <ellipse cx="205" cy="430" rx="26" ry="17" fill="#efe4cd" stroke="#d8c8ab" stroke-width="2"/>
+  </g>
+</svg>

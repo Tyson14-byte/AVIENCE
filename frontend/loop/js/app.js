@@ -12,6 +12,9 @@
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var t = function (key, vars) {
+    return window.LOOP_I18N ? window.LOOP_I18N.t(key, vars) : key;
+  };
 
   var consent = JSON.parse(JSON.stringify(D.DEFAULT_CONSENT));
 
@@ -20,7 +23,92 @@
     current: 0,
     playing: false,
     timer: null,
-    role: "daughter"
+    role: "daughter",
+    customTasks: [],
+    taskFormOpen: false
+  };
+
+  var audio = {
+    enabled: true,
+    ctx: null,
+    load: function () {
+      try { if (window.localStorage.getItem("loop.sound") === "off") this.enabled = false; }
+      catch (e) { /* ignore */ }
+    },
+    save: function () {
+      try { window.localStorage.setItem("loop.sound", this.enabled ? "on" : "off"); }
+      catch (e) { /* ignore */ }
+    },
+    unlock: function () {
+      if (!this.ctx) {
+        var C = window.AudioContext || window.webkitAudioContext;
+        if (!C) return null;
+        this.ctx = new C();
+      }
+      if (this.ctx.state === "suspended") this.ctx.resume();
+      return this.ctx;
+    },
+    tone: function (freq, delay, dur, gain, type) {
+      var ctx = this.ctx;
+      if (!ctx) return;
+      var osc = ctx.createOscillator();
+      var amp = ctx.createGain();
+      var start = ctx.currentTime + delay;
+      osc.type = type || "sine";
+      osc.frequency.value = freq;
+      amp.gain.setValueAtTime(0, start);
+      amp.gain.linearRampToValueAtTime(gain, start + 0.015);
+      amp.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      osc.connect(amp);
+      amp.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + dur + 0.03);
+    },
+    step: function (kind) {
+      if (!this.enabled || !this.unlock()) return;
+      if (kind === "resolve") {
+        this.tone(523.25, 0, 0.55, 0.05);
+        this.tone(659.25, 0.12, 0.55, 0.045);
+        this.tone(783.99, 0.24, 0.75, 0.04);
+      } else if (kind === "alert") {
+        this.tone(220, 0, 0.26, 0.045, "triangle");
+        this.tone(196, 0.15, 0.3, 0.035, "triangle");
+      } else {
+        this.tone(660, 0, 0.08, 0.03);
+        this.tone(880, 0.06, 0.11, 0.025);
+      }
+    },
+    toggle: function () {
+      this.enabled = !this.enabled;
+      this.save();
+      this.sync();
+      if (!this.enabled) this.stopSpeech();
+      else this.step("tick");
+    },
+    speak: function (text) {
+      if (!this.enabled || !text || !window.speechSynthesis) return;
+      try {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-IN";
+        u.rate = 0.98;
+        u.pitch = 0.9;
+        u.volume = 0.9;
+        window.speechSynthesis.speak(u);
+      } catch (e) { /* speech not available */ }
+    },
+    stopSpeech: function () {
+      if (window.speechSynthesis) {
+        try { window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+      }
+    },
+    sync: function () {
+      if (!els.soundBtn) return;
+      els.soundBtn.setAttribute("aria-pressed", this.enabled ? "true" : "false");
+      els.soundBtn.setAttribute("aria-label", t(this.enabled ? "demo.soundOn" : "demo.soundOff"));
+      els.soundBtn.innerHTML = '<svg class="icon"><use href="#i-' +
+        (this.enabled ? "volume" : "mute") + '"/></svg>';
+    }
   };
 
   var lastFeedCount = 0;
@@ -105,6 +193,23 @@
     renderFeed(s, !!opts.animate);
     renderRole(s);
     updateControls();
+    if (opts.animate) {
+      stepSound(s);
+      if (sim.playing) audio.speak(voiceLine(s));
+    }
+  }
+
+  function stepSound(s) {
+    audio.step(s.resolved ? "resolve" : s.concern >= 3 ? "alert" : "tick");
+  }
+
+  function voiceLine(s) {
+    var step = STEPS[sim.mode][sim.current];
+    var line = "Mr Rao update. " + DAYS[step.day] + " " + step.time + ". " + step.title + ".";
+    if (s.reason) line += " " + s.reason;
+    if (s.resolved) line += " The loop is closed. A clinic visit was confirmed.";
+    else if (s.concern >= 3) line += " Concern level " + s.concern + ".";
+    return line;
   }
 
   function renderScrubber() {
@@ -178,6 +283,10 @@
         esc(s.alert.text) +
         '<span class="alert-detail">' + esc(s.alert.detail) + "</span></div></div>";
     }
+    if (s.resolved) {
+      alertHtml += '<a class="aftercare-link" href="#shop">' +
+        '<svg class="icon"><use href="#i-bag"/></svg>Care closed · shop the care kit</a>';
+    }
 
     els.statusPanel.className = "d-card status-card";
     els.statusPanel.setAttribute("data-level", String(level));
@@ -205,7 +314,7 @@
     var openTasks = s.tasks.filter(function (t) {
       return t.status === "awaiting" || t.status === "promised" ||
         t.status === "unconfirmed" || t.status === "overdue";
-    }).length;
+    }).length + sim.customTasks.length;
 
     var assumed = sim.mode === "chat"
       ? '<div class="signal-row"><span>Assumed visit</span><strong class="is-bad">Yes</strong></div>'
@@ -238,36 +347,57 @@
       case "overdue": return { label: "Overdue", cls: "pill-dark-red" };
       case "confirmed": return { label: "Confirmed", cls: "pill-dark-green" };
       case "closed": return { label: "Closed", cls: "pill-dark-muted" };
+      case "open": return { label: "Open", cls: "pill-dark-amber" };
       default: return { label: status, cls: "pill-dark-muted" };
     }
   }
 
-  function renderTasks(s) {
-    var head = '<div class="d-card-head"><h3>Tasks</h3><span class="mono subtle">' +
-      s.tasks.length + " tracked</span></div>";
+  function allTasks(s) {
+    return s.tasks.concat(sim.customTasks);
+  }
 
-    if (!s.tasks.length) {
+  function taskFormHtml() {
+    return '<form class="task-form" id="taskForm"' + (sim.taskFormOpen ? "" : " hidden") + '>' +
+      '<input id="taskTitleInput" type="text" maxlength="60" placeholder="What needs doing?" aria-label="Task title">' +
+      '<input id="taskOwnerInput" type="text" maxlength="24" placeholder="Owner" aria-label="Task owner">' +
+      '<button type="submit" class="task-form-add">Add</button>' +
+      '</form>';
+  }
+
+  function renderTasks(s) {
+    var tasks = allTasks(s);
+    var head = '<div class="d-card-head"><h3>Tasks</h3><div class="d-card-tools">' +
+      '<span class="mono subtle">' + tasks.length + ' tracked</span>' +
+      '<button class="task-add" type="button" id="taskAddBtn" aria-expanded="' +
+      (sim.taskFormOpen ? "true" : "false") + '" aria-controls="taskForm" aria-label="Add a task">' +
+      '<svg class="icon"><use href="#i-plus"/></svg></button></div></div>';
+
+    var body;
+    if (!tasks.length) {
       var emptyTitle = sim.mode === "chat" ? "No task. No owner." : "No task yet.";
       var emptyText = sim.mode === "chat"
         ? "Everyone assumes someone else will go."
         : "A missed call alone is a signal, not a task.";
-      els.tasksPanel.innerHTML = head +
-        '<div class="empty-state"><svg class="icon"><use href="#i-users"/></svg>' +
+      body = '<div class="empty-state"><svg class="icon"><use href="#i-users"/></svg>' +
         "<p><strong>" + emptyTitle + "</strong>" + emptyText + "</p></div>";
-      return;
+    } else {
+      body = '<div class="task-list">' + tasks.map(function (t, i) {
+        var meta = statusMeta(t.status);
+        var due = t.due ? "<span>Due · " + esc(t.due) + "</span>" : "";
+        var remove = t.custom
+          ? '<button class="task-remove" type="button" data-task-remove="' + esc(t.id) +
+            '" aria-label="Remove task"><svg class="icon"><use href="#i-x"/></svg></button>'
+          : "";
+        return '<div class="task' + (t.custom ? " task-custom" : "") + '">' +
+          '<div class="task-top"><span class="mono">TASK ' + String(i + 1).padStart(2, "0") +
+          '</span><span class="pill ' + meta.cls + '">' + meta.label + "</span></div>" +
+          "<h4>" + esc(t.title) + "</h4>" +
+          '<div class="task-meta"><span>' + esc(t.owner) + "</span>" + due + "</div>" +
+          (t.note ? '<p class="task-note">' + esc(t.note) + "</p>" : "") + remove + "</div>";
+      }).join("") + "</div>";
     }
 
-    var list = s.tasks.map(function (t, i) {
-      var meta = statusMeta(t.status);
-      var due = t.due ? '<span>Due · ' + esc(t.due) + "</span>" : "";
-      return '<div class="task"><div class="task-top"><span class="mono">TASK ' +
-        String(i + 1).padStart(2, "0") + '</span><span class="pill ' + meta.cls + '">' +
-        meta.label + "</span></div><h4>" + esc(t.title) + "</h4>" +
-        '<div class="task-meta"><span>' + esc(t.owner) + "</span>" + due + "</div>" +
-        (t.note ? '<p class="task-note">' + esc(t.note) + "</p>" : "") + "</div>";
-    }).join("");
-
-    els.tasksPanel.innerHTML = head + '<div class="task-list">' + list + "</div>";
+    els.tasksPanel.innerHTML = head + body + taskFormHtml();
   }
 
   function renderFeed(s, animate) {
@@ -393,13 +523,14 @@
     els.playBtn.setAttribute("aria-pressed", sim.playing ? "true" : "false");
     els.playBtn.innerHTML = '<svg class="icon play-icon"><use href="#i-' +
       (sim.playing ? "pause" : "play") + '"/></svg><span>' +
-      (sim.playing ? "Pause" : "Play") + "</span>";
+      t(sim.playing ? "demo.pause" : "demo.play") + "</span>";
   }
 
   /* ---------- playback ---------- */
 
   function play() {
     if (sim.playing) { pause(); return; }
+    audio.unlock();
     var steps = STEPS[sim.mode];
     if (sim.current >= steps.length - 1) {
       sim.current = 0;
@@ -407,6 +538,7 @@
     }
     sim.playing = true;
     updateControls();
+    audio.speak(voiceLine(buildState()));
     sim.timer = window.setInterval(function () {
       var list = STEPS[sim.mode];
       if (sim.current >= list.length - 1) { pause(); return; }
@@ -417,6 +549,7 @@
 
   function pause() {
     sim.playing = false;
+    audio.stopSpeech();
     if (sim.timer) {
       window.clearInterval(sim.timer);
       sim.timer = null;
@@ -451,6 +584,7 @@
   function setMode(mode) {
     if (!STEPS[mode]) return;
     pause();
+    audio.stopSpeech();
     sim.mode = mode;
     sim.current = 0;
     lastFeedCount = 0;
@@ -538,6 +672,7 @@
     els.prevBtn = $("#prevBtn");
     els.nextBtn = $("#nextBtn");
     els.restartBtn = $("#restartBtn");
+    els.soundBtn = $("#soundBtn");
     els.consentTable = $("#consentTable");
     els.consentCount = $("#consentCount");
     els.auditLine = $("#auditLine");
@@ -548,6 +683,51 @@
     els.nextBtn.addEventListener("click", nextStep);
     els.prevBtn.addEventListener("click", prevStep);
     els.restartBtn.addEventListener("click", restart);
+    els.soundBtn.addEventListener("click", function () { audio.toggle(); });
+
+    els.tasksPanel.addEventListener("click", function (e) {
+      if (e.target.closest("#taskAddBtn")) {
+        sim.taskFormOpen = !sim.taskFormOpen;
+        renderTasks(buildState());
+        if (sim.taskFormOpen) {
+          var input = $("#taskTitleInput");
+          if (input) input.focus();
+        }
+        return;
+      }
+      var rm = e.target.closest("[data-task-remove]");
+      if (rm) {
+        sim.customTasks = sim.customTasks.filter(function (t) {
+          return t.id !== rm.getAttribute("data-task-remove");
+        });
+        renderTasks(buildState());
+      }
+    });
+
+    els.tasksPanel.addEventListener("submit", function (e) {
+      if (!e.target.matches("#taskForm")) return;
+      e.preventDefault();
+      var titleEl = $("#taskTitleInput");
+      var ownerEl = $("#taskOwnerInput");
+      var title = (titleEl.value || "").trim();
+      if (!title) { titleEl.focus(); return; }
+      sim.customTasks.push({
+        id: "custom_" + Date.now().toString(36),
+        title: title.slice(0, 60),
+        owner: ((ownerEl.value || "").trim() || "You").slice(0, 24),
+        due: "Today",
+        status: "open",
+        note: "Added by you",
+        custom: true
+      });
+      sim.taskFormOpen = false;
+      renderTasks(buildState());
+    });
+
+    document.addEventListener("loop:langchange", function () {
+      updateControls();
+      audio.sync();
+    });
 
     $$(".mode-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -626,6 +806,8 @@
 
   function init() {
     cache();
+    audio.load();
+    audio.sync();
     renderConsent();
     bind();
     render({ animate: false });

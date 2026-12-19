@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Sage weekly pill organizer on warm paper">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f0e6"/><stop offset="1" stop-color="#eae0cf"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".38" r=".6"><stop offset="0" stop-color="#fffaf1"/><stop offset="1" stop-color="#fffaf1" stop-opacity="0"/></radialGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="16"/></filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="400" cy="280" r="250" fill="url(#glow)"/>
+  <ellipse cx="400" cy="450" rx="250" ry="32" fill="#4b4f3f" opacity=".14" filter="url(#soft)"/>
+  <g transform="translate(180 250)">
+    <rect x="0" y="0" width="440" height="150" rx="28" fill="#9fae96"/>
+    <rect x="0" y="0" width="440" height="40" rx="20" fill="#b7c3ac"/>
+    <g fill="#e7e2d2">
+      <rect x="22" y="54" width="88" height="76" rx="16"/>
+      <rect x="122" y="54" width="88" height="76" rx="16"/>
+      <rect x="222" y="54" width="88" height="76" rx="16"/>
+      <rect x="322" y="54" width="88" height="76" rx="16"/>
+    </g>
+    <g fill="#c9a26a">
+      <circle cx="52" cy="88" r="10"/><circle cx="166" cy="92" r="8"/><circle cx="266" cy="86" r="11"/><circle cx="352" cy="94" r="7"/>
+    </g>
+    <g fill="#cf8f6d">
+      <rect x="44" y="100" width="30" height="11" rx="5.5"/>
+      <rect x="250" y="102" width="26" height="10" rx="5"/>
+    </g>
+  </g>
+  <g fill="#e4d7bd">
+    <ellipse cx="160" cy="470" rx="20" ry="13" transform="rotate(-18 160 470)"/>
+    <ellipse cx="650" cy="478" rx="20" ry="13" transform="rotate(14 650 478)"/>
+  </g>
+</svg>

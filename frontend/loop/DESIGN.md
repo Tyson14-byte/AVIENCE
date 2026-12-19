@@ -33,10 +33,10 @@ The page is written like an essay with evidence, moving from empathy to mechanis
 | 01 Problem | Name the failure modes, including the group-chat contrast | Recognition |
 | 02 The Loop | Give the method a memorable five-verb rhythm | Clarity |
 | 03 Live walkthrough | Let the visitor watch both systems run the same week | Conviction |
-| 04 Privacy | Hand the visitor Mr Rao's controls | Trust |
-| 05 Escalation | Show worry travelling deliberately, not virally | Reassurance |
-| 06 Guardrails | State what the agent will never do | Safety |
-| 07 Under the hood | Sketch a credible architecture and data model | Credibility |
+| 04 Care shop | Turn a care need into one small consult, with source receipts | Relief |
+| 05 Privacy | Hand the visitor Mr Rao's controls | Trust |
+| 06 Escalation | Show worry travelling deliberately, not virally | Reassurance |
+| 07 Guardrails | State what the agent will never do | Safety |
 
 Copy stays concrete and human ("Morning call to Mr Rao — no answer") and avoids clinical claims or jargon. The site never presents Loop as a medical device.
 
@@ -181,5 +181,28 @@ The sample `task.json` encodes the key constraints directly in the schema: `owne
 ## 10. Scope notes
 
 - This is a **concept site**, not a clinical product. All names, timestamps and clinical details are fictional.
-- The demo is front-end only; there is no backend, persistence or real messaging. State resets on reload.
+- The care demo is front-end only; there is no persistence or real messaging for it. State resets on reload.
+- The care shop is local-first but can talk to the optional FastAPI app in `apps/api` for Olostep availability checks and consult submission. Without the API it stays in the browser with labelled demo snapshots.
 - The event feed in "With Loop" shows Loop's reasoning to the visitor as an operator-level view; in a production system those reasoning entries would themselves be subject to per-recipient visibility rules.
+
+## 11. Care shop
+
+The shop is placed **after the care demo**, because it answers the next question a family actually has: "the visit happened — now what do we need?" Its visual language borrows the calm retail grammar of a wellness brand (warm paper, large product imagery, soft cards, short labels) while keeping Loop's serif/mono voice.
+
+- **Products are care objects, not a marketplace.** Medicines, a BP cuff, a pill organiser. Each card carries one category tag, one pack description and one price, so the decision stays small.
+- **One-panel consult.** Adding an item opens no wizard. The drawer holds items with quantity steppers, one optional note, one total and one primary action. The user can always see the whole request at once.
+- **Two kinds of truth.** A product's availability is either a **live Olostep receipt** (source host, excerpt, credits) or a **labelled snapshot**. The fallback is styled differently and says "not a live price" so the demo never implies verification it does not have.
+- **Consent travels with the consult.** The note is shared with the clinic, not broadcast; the audit chain receives only item IDs, counts and the total. The free-text note is intentionally excluded from the audit payload.
+- **Olostep stays behind the allowlist.** Queries are medicine names only (never a person, condition or phone), and scraped URLs must match the pharmacy allowlist in the API. Scraped pages are treated as untrusted data.
+
+## 12. Language, sound and the care record
+
+- **Three languages, one voice.** EN/हिंदी/मराठी is a header control, stored locally and reflected in `<html lang>`. The translated layer is deliberately the *interface* (navigation, hero, shop, consult, care record), not the long essay sections, where a machine-quality translation would undermine the writing.
+- **Sound is state, not decoration.** The demo's Web Audio cues fire only when a step actually changes: a two-tone tick for progress, a lower pair when concern rises, a resolving chord when the loop closes. While playing, the same moment is narrated with speech synthesis ("Mr Rao update…") so the current condition is audible, not only visible. The toggle is persisted and the visual state never depends on sound.
+- **The care record is the privacy model made concrete.** Patient, supervising doctor, prescription, next review, location, medicine times and practical help sit in one dashboard with a surveillance status and a line stating exactly what the clinic and the neighbour can see. Refill buttons route into the same one-panel consult rather than a second flow, and the clinic card can run the Olostep availability check without leaving the page.
+- **A guide, not an oracle.** The Loop guide is a deliberately small assistant: it matches intent against the page's own sections and links there. It is local, private and honest about its scope - no model key, no hidden network call.
+
+## 13. Slide view
+
+The page can also be read as a horizontal deck. A header toggle turns each top-level section (and the footer) into a full-viewport slide in a snap-scrolling x-axis track; inner content still scrolls vertically inside a slide, so nothing is cut off. The nav becomes a section index with a current marker, arrow keys and prev/next controls move between slides, and anchor links (including the guide's) resolve to slide positions. The preference persists, but the default stays vertical: an essay first, a deck on demand.
+- **The map is honest about being a map.** It is a stylised SVG of Kothrud with the clinic pinned, hours, and a link out to OpenStreetMap. No fake live location, no third-party tracking script.
