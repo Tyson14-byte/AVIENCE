@@ -171,23 +171,6 @@
     }
   }
 
-  function buildControls() {
-    var wrap = document.createElement("div");
-    wrap.className = "slide-controls";
-    wrap.innerHTML =
-      '<button class="prev" type="button" id="slidePrev" aria-label="Previous section">' +
-        '<svg class="icon"><use href="#i-arrow"/></svg></button>' +
-      '<span class="slide-counter" id="slideCounter">01 / ' + String(slides.length || 1).padStart(2, "0") + '</span>' +
-      '<button class="next" type="button" id="slideNext" aria-label="Next section">' +
-        '<svg class="icon"><use href="#i-arrow"/></svg></button>';
-    document.body.appendChild(wrap);
-    prevBtn = $("#slidePrev");
-    nextBtn = $("#slideNext");
-    counter = $("#slideCounter");
-    prevBtn.addEventListener("click", function () { goTo(index - 1); });
-    nextBtn.addEventListener("click", function () { goTo(index + 1); });
-  }
-
   function bind() {
     toggle.addEventListener("click", function () { enable(!isOn()); });
 
@@ -312,7 +295,6 @@
     mergeSafetySections();
     collect();
     cacheNav();
-    buildControls();
     bind();
     setTop();
     if (stored()) enable(true);
