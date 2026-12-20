@@ -914,3 +914,118 @@
 @media (max-width: 560px) {
   .footer-grid { grid-template-columns: 1fr; }
 }
+
+/* ---------- focus band (featured image + news cards) ---------- */
+
+.focus-band {
+  margin-top: 44px;
+  padding: 22px;
+  border-radius: 28px;
+  background: #141518;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+}
+
+.focus-featured {
+  position: relative;
+  display: block;
+  min-height: 340px;
+  border-radius: 20px;
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.focus-featured svg.art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.focus-featured::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 42%, rgba(20, 21, 24, 0.72));
+}
+
+.focus-pill {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 2;
+  padding: 8px 13px;
+  border-radius: 8px;
+  background: var(--canvas);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.focus-featured h3 {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 62px;
+  z-index: 2;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: #fff;
+  max-width: 430px;
+}
+
+.focus-read {
+  position: absolute;
+  left: 20px;
+  bottom: 18px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: var(--canvas);
+  color: var(--stone);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.focus-read .icon { width: 15px; height: 15px; }
+
+.focus-side { display: flex; flex-direction: column; gap: 14px; }
+
+.focus-card {
+  position: relative;
+  flex: 1;
+  padding: 20px;
+  border-radius: 20px;
+  background: #f3eee3;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.focus-card p { font-size: 17px; line-height: 1.45; font-weight: 500; max-width: 340px; }
+
+.focus-arrow {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #2b2b28;
+  color: #fff;
+}
+
+.focus-arrow .icon { width: 16px; height: 16px; }
+
+@media (max-width: 900px) {
+  .focus-band { grid-template-columns: 1fr; }
+  .focus-featured { min-height: 280px; }
+}

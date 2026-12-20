@@ -68,10 +68,10 @@
         <a href="#problem" data-i18n="nav.problem">Problem</a>
         <a href="#how" data-i18n="nav.loop">The loop</a>
         <a href="#demo" data-i18n="nav.consult">Consult</a>
-        <a href="#shop" data-i18n="nav.shop">Shop</a>
         <a href="#privacy" data-i18n="nav.privacy">Privacy</a>
         <a href="#escalation" data-i18n="nav.escalation">Escalation</a>
         <a href="#care" data-i18n="nav.care">Care</a>
+        <a href="#shop" data-i18n="nav.shop">Shop</a>
       </nav>
       <div class="nav-actions">
         <div class="lang-switch" role="group" aria-label="Language">
@@ -283,6 +283,38 @@
           </article>
         </div>
         <p class="story-note">Example stories from the demo. People and events are fictional.</p>
+        <div class="focus-band">
+          <a class="focus-featured" href="#demo">
+            <svg class="art" viewBox="0 0 800 560" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of hands holding a phone after a missed call" data-i18n-aria="focus.art">
+              <defs><linearGradient id="focusBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EFE7D7"/><stop offset="1" stop-color="#C9D2B8"/></linearGradient></defs>
+              <rect width="800" height="560" fill="url(#focusBg)"/>
+              <circle cx="645" cy="105" r="86" fill="#DDBE78" opacity="0.85"/>
+              <ellipse cx="400" cy="552" rx="440" ry="124" fill="#9DB08C" opacity="0.55"/>
+              <circle cx="118" cy="122" r="10" fill="#849671"/><circle cx="164" cy="96" r="7" fill="#849671"/><circle cx="204" cy="78" r="5" fill="#849671"/>
+              <g transform="translate(118,338) rotate(-8)"><rect x="-34" y="-58" width="68" height="112" rx="14" fill="#FDFCF8"/><rect x="-34" y="-58" width="68" height="27" rx="12" fill="#BC924C"/><rect x="-22" y="-14" width="44" height="7" rx="3.5" fill="#CCCAC7"/><rect x="-22" y="5" width="32" height="7" rx="3.5" fill="#CCCAC7"/></g>
+              <path d="M178 486 C238 402 298 382 350 402 L362 504 C300 544 208 534 178 486Z" fill="#C68863"/>
+              <path d="M622 486 C562 402 502 382 450 402 L438 504 C500 544 592 534 622 486Z" fill="#9A6A4F"/>
+              <g transform="translate(400,252) rotate(-5)">
+                <rect x="-79" y="-130" width="158" height="260" rx="27" fill="#1C1B1A"/>
+                <rect x="-65" y="-106" width="130" height="182" rx="14" fill="#F7F1E8"/>
+                <circle cx="0" cy="-38" r="30" fill="none" stroke="#C0553F" stroke-width="6"/>
+                <g transform="translate(-17,-56) scale(1.42)" fill="#C0553F"><path d="M6 3h4l1 5-2 2a13 13 0 0 0 5 5l2-2 5 1v4a2 2 0 0 1-2 2A18 18 0 0 1 4 5a2 2 0 0 1 2-2z"/></g>
+                <line x1="-23" y1="-64" x2="23" y2="-12" stroke="#C0553F" stroke-width="5" stroke-linecap="round"/>
+                <rect x="-45" y="10" width="90" height="8" rx="4" fill="#CCCAC7"/>
+                <rect x="-33" y="28" width="66" height="8" rx="4" fill="#CCCAC7"/>
+                <circle cx="0" cy="100" r="6" fill="#8FD6BF"/>
+              </g>
+            </svg>
+            <span class="focus-pill" data-i18n="focus.pill">Featured story</span>
+            <h3 data-i18n="focus.title">How Loop turns a missed call into a confirmed visit</h3>
+            <span class="focus-read"><span data-i18n="focus.read">Read more</span> <svg class="icon"><use href="#i-arrow"/></svg></span>
+          </a>
+          <div class="focus-side">
+            <a class="focus-card" href="#demo"><p data-i18n="focus.card1">Missed calls: what two unanswered mornings can trigger</p><span class="focus-arrow"><svg class="icon"><use href="#i-arrow"/></svg></span></a>
+            <a class="focus-card" href="#care"><p data-i18n="focus.card2">Medicine routine: taken, missed, and followed up</p><span class="focus-arrow"><svg class="icon"><use href="#i-arrow"/></svg></span></a>
+            <a class="focus-card" href="#privacy"><p data-i18n="focus.card3">Consent: who sees health notes, and who does not</p><span class="focus-arrow"><svg class="icon"><use href="#i-arrow"/></svg></span></a>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -333,15 +365,16 @@
           <span class="narr-text" id="narrText"></span>
         </div>
 
-        <section class="d-card updates-card" aria-label="Spoken updates">
-          <div class="d-card-head">
-            <h3>Spoken updates</h3>
-            <span class="mono subtle">what Loop says, as it says it</span>
-          </div>
+        <details class="d-card updates-card" id="updatesDetails">
+          <summary class="updates-summary">
+            <span>Spoken updates</span>
+            <span class="mono subtle" id="updatesCount"></span>
+            <span class="mono subtle updates-summary-hint">what Loop says, as it says it</span>
+          </summary>
           <div class="updates-list" id="updatesList">
             <p class="care-empty updates-empty">No updates yet. Press Play and listen.</p>
           </div>
-        </section>
+        </details>
 
         <div class="demo-grid demo-grid-top">
           <section class="d-card" id="statusPanel" aria-label="Concern status"></section>
@@ -375,32 +408,7 @@
           </section>
         </div>
 
-        <section class="d-card health-card" aria-label="Health tracker">
-          <div class="d-card-head">
-            <h3>Health tracker</h3>
-            <span class="mono subtle">today · medicine and exercise</span>
-          </div>
-          <p class="care-intro">
-            The older adult confirms each medicine and exercise themselves. Loop follows up if one is missed.
-            These details follow their consent settings: only people they allow can see them.
-          </p>
-          <div class="health-grid">
-            <div class="health-col">
-              <h4>Medicine</h4>
-              <div id="healthMedicine"><p class="care-empty">Loading today’s tracker…</p></div>
-            </div>
-            <div class="health-col">
-              <h4>Exercise</h4>
-              <div id="healthExercise"><p class="care-empty">Loading today’s tracker…</p></div>
-            </div>
-          </div>
-          <p class="health-status" id="healthStatus" aria-live="polite"></p>
-          <div class="health-week">
-            <h4>Demo week, Mon to Sun</h4>
-            <div class="health-week-grid" id="healthWeekGrid"></div>
-            <p class="health-week-note">Medicine and exercise by day in the demo story. The highlighted day follows playback.</p>
-          </div>
-        </section>
+        
 
         <p class="demo-note">
           <svg class="icon"><use href="#i-eye"/></svg>
@@ -409,99 +417,7 @@
       </div>
     </section>
 
-    <section class="shop-section" id="shop">
-      <div class="container">
-        <div class="shop-head">
-          <div class="shop-head-copy">
-            <p class="eyebrow" data-i18n="shop.eyebrow">04 · Care shop</p>
-            <h2 data-i18n-html="shop.title">Everything the loop needs,<br><em>in one place.</em></h2>
-            <p class="section-lede" data-i18n="shop.lede">After the care is coordinated, the practical bits live here: medicines, devices and a consult that reaches the clinic. Availability is checked against pharmacy pages with Olostep when the API is connected.</p>
-          </div>
-          <button class="consult-pill" type="button" data-open-consult>
-            <svg class="icon"><use href="#i-bag"/></svg>
-            <span data-i18n="shop.consult">Consult</span>
-            <span class="consult-count" data-consult-count>0</span>
-          </button>
-        </div>
-
-        <div class="shop-nav" role="tablist" aria-label="Shop categories">
-          <button class="shop-chip is-active" type="button" role="tab" aria-selected="true" data-shop-filter="all" data-i18n="shop.chipAll">All</button>
-          <button class="shop-chip" type="button" role="tab" aria-selected="false" data-shop-filter="medicine" data-i18n="shop.chipMedicines">Medicines</button>
-          <button class="shop-chip" type="button" role="tab" aria-selected="false" data-shop-filter="device" data-i18n="shop.chipDevices">Devices</button>
-          <button class="shop-chip" type="button" role="tab" aria-selected="false" data-shop-filter="kit" data-i18n="shop.chipKits">Care kits</button>
-        </div>
-
-        <div class="shop-featured">
-          <article class="feature-card feature-card-lg">
-            <img class="feature-img" src="assets/shop-hero.svg" alt="A care kit arranged on warm paper: pill organizer, medicine bottle and a glass of water.">
-            <div class="feature-copy">
-              <span class="feature-tag" data-i18n="shop.featuredTag">The care kit</span>
-              <h3 data-i18n-html="shop.featuredTitle">Built for the week<br>between visits.</h3>
-              <p data-i18n="shop.featuredText">A pill organiser, a BP cuff and the medicines on the plan — picked together.</p>
-              <a class="feature-arrow" href="#shop-products" aria-label="Shop the care kit">
-                <svg class="icon"><use href="#i-arrow"/></svg>
-              </a>
-            </div>
-          </article>
-          <article class="feature-card feature-card-sm">
-            <div class="feature-copy">
-              <span class="feature-tag" data-i18n="shop.oneTag">One tap</span>
-              <h3 data-i18n="shop.oneTitle">Add it to the consult.</h3>
-              <p data-i18n="shop.oneText">No forms. Pick a medicine, check availability, send it to Dr. Nair’s clinic.</p>
-              <button class="feature-btn" type="button" data-open-consult>
-                <span data-i18n="shop.openConsult">Open consult</span>
-                <svg class="icon"><use href="#i-clipboard"/></svg>
-              </button>
-            </div>
-            <div class="feature-art" aria-hidden="true">
-              <span class="art-ring"></span>
-              <svg class="icon"><use href="#i-pill"/></svg>
-            </div>
-          </article>
-        </div>
-
-        <div class="shop-products" id="shop-products">
-          <div class="shop-products-head">
-            <h3 data-i18n="shop.products">Care essentials</h3>
-            <span class="mono subtle" id="productCount"></span>
-          </div>
-          <div class="product-grid" id="productGrid"></div>
-          <noscript><p>Enable JavaScript to browse the care shop.</p></noscript>
-        </div>
-
-        <div class="shop-quotes" aria-label="What people say">
-          <article class="quote-card">
-            <span class="quote-tag">Medicine reminders</span>
-            <blockquote>“The 8am prompt is the only reason Dad’s tablets are never doubled or missed. The refill lives in the same place as the reminder.”</blockquote>
-            <div class="quote-person"><span class="avatar sm">PR</span><div><strong>Priya R.</strong><span>Daughter · authorised contact</span></div></div>
-          </article>
-          <article class="quote-card">
-            <span class="quote-tag">Practical help</span>
-            <blockquote>“I get a task, not a medical file. I can pick up the medicine and mark it done without seeing anything I shouldn’t.”</blockquote>
-            <div class="quote-person"><span class="avatar sm">DK</span><div><strong>Dev K.</strong><span>Neighbour · practical help</span></div></div>
-          </article>
-          <article class="quote-card">
-            <span class="quote-tag">Clinic consult</span>
-            <blockquote>“The consult arrives with the exact product and pack size. That removes two phone calls before a prescription can even be reviewed.”</blockquote>
-            <div class="quote-person"><span class="avatar sm">DN</span><div><strong>Dr. Nair</strong><span>GP · clinical care</span></div></div>
-          </article>
-        </div>
-
-        <div class="olostep-strip" id="olostepStrip" aria-live="polite">
-          <div class="olostep-id">
-            <span class="olostep-mark" aria-hidden="true">O</span>
-            <div>
-              <strong data-i18n="shop.olostepTitle">Availability verified with Olostep</strong>
-              <span data-i18n="shop.olostepSub">Live pharmacy sources when the API is connected · labelled demo snapshots otherwise.</span>
-              <span class="olostep-credits" id="olostepCredits"></span>
-            </div>
-          </div>
-          <div class="olostep-result" id="olostepResult">
-            <span class="olostep-idle" data-i18n="shop.olostepIdle">No checks yet this session. Pick a product and press Check.</span>
-          </div>
-        </div>
-      </div>
-    </section>
+    
 
     <aside class="consult-drawer" id="consultDrawer" aria-hidden="true" aria-labelledby="consultTitle">
       <div class="consult-scrim" data-close-consult></div>
@@ -827,6 +743,127 @@
             </div>
             <div class="care-olostep-result" id="careOlostepResult" aria-live="polite"></div>
           </article>
+        </div>
+
+<section class="d-card health-card" aria-label="Health tracker">
+          <div class="d-card-head">
+            <h3>Health tracker</h3>
+            <span class="mono subtle">today · medicine and exercise</span>
+          </div>
+          <p class="care-intro">
+            The older adult confirms each medicine and exercise themselves. Loop follows up if one is missed.
+            These details follow their consent settings: only people they allow can see them.
+          </p>
+          <div class="health-grid">
+            <div class="health-col">
+              <h4>Medicine</h4>
+              <div id="healthMedicine"><p class="care-empty">Loading today’s tracker…</p></div>
+            </div>
+            <div class="health-col">
+              <h4>Exercise</h4>
+              <div id="healthExercise"><p class="care-empty">Loading today’s tracker…</p></div>
+            </div>
+          </div>
+          <p class="health-status" id="healthStatus" aria-live="polite"></p>
+          <div class="health-week">
+            <h4>Demo week, Mon to Sun</h4>
+            <div class="health-week-grid" id="healthWeekGrid"></div>
+            <p class="health-week-note">Medicine and exercise by day in the demo story. The highlighted day follows playback.</p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+<section class="shop-section" id="shop">
+      <div class="container">
+        <div class="shop-head">
+          <div class="shop-head-copy">
+            <p class="eyebrow" data-i18n="shop.eyebrow">04 · Care shop</p>
+            <h2 data-i18n-html="shop.title">Everything the loop needs,<br><em>in one place.</em></h2>
+            <p class="section-lede" data-i18n="shop.lede">After the care is coordinated, the practical bits live here: medicines, devices and a consult that reaches the clinic. Availability is checked against pharmacy pages with Olostep when the API is connected.</p>
+          </div>
+          <button class="consult-pill" type="button" data-open-consult>
+            <svg class="icon"><use href="#i-bag"/></svg>
+            <span data-i18n="shop.consult">Consult</span>
+            <span class="consult-count" data-consult-count>0</span>
+          </button>
+        </div>
+
+        <div class="shop-nav" role="tablist" aria-label="Shop categories">
+          <button class="shop-chip is-active" type="button" role="tab" aria-selected="true" data-shop-filter="all" data-i18n="shop.chipAll">All</button>
+          <button class="shop-chip" type="button" role="tab" aria-selected="false" data-shop-filter="medicine" data-i18n="shop.chipMedicines">Medicines</button>
+          <button class="shop-chip" type="button" role="tab" aria-selected="false" data-shop-filter="device" data-i18n="shop.chipDevices">Devices</button>
+          <button class="shop-chip" type="button" role="tab" aria-selected="false" data-shop-filter="kit" data-i18n="shop.chipKits">Care kits</button>
+        </div>
+
+        <div class="shop-featured">
+          <article class="feature-card feature-card-lg">
+            <img class="feature-img" src="assets/shop-hero.svg" alt="A care kit arranged on warm paper: pill organizer, medicine bottle and a glass of water.">
+            <div class="feature-copy">
+              <span class="feature-tag" data-i18n="shop.featuredTag">The care kit</span>
+              <h3 data-i18n-html="shop.featuredTitle">Built for the week<br>between visits.</h3>
+              <p data-i18n="shop.featuredText">A pill organiser, a BP cuff and the medicines on the plan — picked together.</p>
+              <a class="feature-arrow" href="#shop-products" aria-label="Shop the care kit">
+                <svg class="icon"><use href="#i-arrow"/></svg>
+              </a>
+            </div>
+          </article>
+          <article class="feature-card feature-card-sm">
+            <div class="feature-copy">
+              <span class="feature-tag" data-i18n="shop.oneTag">One tap</span>
+              <h3 data-i18n="shop.oneTitle">Add it to the consult.</h3>
+              <p data-i18n="shop.oneText">No forms. Pick a medicine, check availability, send it to Dr. Nair’s clinic.</p>
+              <button class="feature-btn" type="button" data-open-consult>
+                <span data-i18n="shop.openConsult">Open consult</span>
+                <svg class="icon"><use href="#i-clipboard"/></svg>
+              </button>
+            </div>
+            <div class="feature-art" aria-hidden="true">
+              <span class="art-ring"></span>
+              <svg class="icon"><use href="#i-pill"/></svg>
+            </div>
+          </article>
+        </div>
+
+        <div class="shop-products" id="shop-products">
+          <div class="shop-products-head">
+            <h3 data-i18n="shop.products">Care essentials</h3>
+            <span class="mono subtle" id="productCount"></span>
+          </div>
+          <div class="product-grid" id="productGrid"></div>
+          <noscript><p>Enable JavaScript to browse the care shop.</p></noscript>
+        </div>
+
+        <div class="shop-quotes" aria-label="What people say">
+          <article class="quote-card">
+            <span class="quote-tag">Medicine reminders</span>
+            <blockquote>“The 8am prompt is the only reason Dad’s tablets are never doubled or missed. The refill lives in the same place as the reminder.”</blockquote>
+            <div class="quote-person"><span class="avatar sm">PR</span><div><strong>Priya R.</strong><span>Daughter · authorised contact</span></div></div>
+          </article>
+          <article class="quote-card">
+            <span class="quote-tag">Practical help</span>
+            <blockquote>“I get a task, not a medical file. I can pick up the medicine and mark it done without seeing anything I shouldn’t.”</blockquote>
+            <div class="quote-person"><span class="avatar sm">DK</span><div><strong>Dev K.</strong><span>Neighbour · practical help</span></div></div>
+          </article>
+          <article class="quote-card">
+            <span class="quote-tag">Clinic consult</span>
+            <blockquote>“The consult arrives with the exact product and pack size. That removes two phone calls before a prescription can even be reviewed.”</blockquote>
+            <div class="quote-person"><span class="avatar sm">DN</span><div><strong>Dr. Nair</strong><span>GP · clinical care</span></div></div>
+          </article>
+        </div>
+
+        <div class="olostep-strip" id="olostepStrip" aria-live="polite">
+          <div class="olostep-id">
+            <span class="olostep-mark" aria-hidden="true">O</span>
+            <div>
+              <strong data-i18n="shop.olostepTitle">Availability verified with Olostep</strong>
+              <span data-i18n="shop.olostepSub">Live pharmacy sources when the API is connected · labelled demo snapshots otherwise.</span>
+              <span class="olostep-credits" id="olostepCredits"></span>
+            </div>
+          </div>
+          <div class="olostep-result" id="olostepResult">
+            <span class="olostep-idle" data-i18n="shop.olostepIdle">No checks yet this session. Pick a product and press Check.</span>
+          </div>
         </div>
       </div>
     </section>

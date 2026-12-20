@@ -211,11 +211,15 @@ window.LoopSound = (function () {
     return (lines || []).reduce(function (sum, l) { return sum + estimateLineMs(l); }, 0);
   }
 
+  var updatesUserToggled = false;
+
   function logUpdate(line) {
     var list = document.getElementById("updatesList");
     if (!list) return;
     var empty = list.querySelector(".updates-empty");
     if (empty) empty.remove();
+    var details = document.getElementById("updatesDetails");
+    if (details && !updatesUserToggled) details.open = true;
     var item = document.createElement("div");
     item.className = "update-item";
     var who = document.createElement("span");
@@ -228,6 +232,8 @@ window.LoopSound = (function () {
     list.appendChild(item);
     while (list.children.length > 40) list.removeChild(list.firstChild);
     list.scrollTop = list.scrollHeight;
+    var countEl = document.getElementById("updatesCount");
+    if (countEl) countEl.textContent = "(" + list.children.length + ")";
   }
 
   function clearUpdates() {
@@ -235,6 +241,8 @@ window.LoopSound = (function () {
     if (list) {
       list.innerHTML = '<p class="care-empty updates-empty">No updates yet. Press Play and listen.</p>';
     }
+    var countEl = document.getElementById("updatesCount");
+    if (countEl) countEl.textContent = "";
   }
 
   function nextLine(myToken) {
@@ -315,6 +323,12 @@ window.LoopSound = (function () {
 
   function init() {
     renderToggle();
+    var updatesDetails = document.getElementById("updatesDetails");
+    if (updatesDetails) {
+      updatesDetails.querySelector("summary").addEventListener("click", function () {
+        updatesUserToggled = true;
+      });
+    }
     var btn = document.getElementById("soundBtn");
     if (btn) {
       btn.addEventListener("click", function () {

@@ -116,7 +116,14 @@ window.LOOP_I18N = (function () {
       "guide.fab": "Need help?",
       "guide.title": "Loop guide",
       "guide.sub": "Ask what to use on this site",
-      "guide.placeholder": "e.g. where do I add a medicine?"
+      "guide.placeholder": "e.g. where do I add a medicine?",
+      "focus.pill": "Featured story",
+      "focus.title": "How Loop turns a missed call into a confirmed visit",
+      "focus.read": "Read more",
+      "focus.card1": "Missed calls: what two unanswered mornings can trigger",
+      "focus.card2": "Medicine routine: taken, missed, and followed up",
+      "focus.card3": "Consent: who sees health notes, and who does not",
+      "focus.art": "Illustration of hands holding a phone after a missed call"
     },
 
     hi: {
@@ -231,7 +238,14 @@ window.LOOP_I18N = (function () {
       "guide.fab": "मदद चाहिए?",
       "guide.title": "लूप गाइड",
       "guide.sub": "पूछें कि साइट पर क्या इस्तेमाल करें",
-      "guide.placeholder": "जैसे: दवा कहाँ जोड़ें?"
+      "guide.placeholder": "जैसे: दवा कहाँ जोड़ें?",
+      "focus.pill": "विशेष कहानी",
+      "focus.title": "Loop छूटी कॉल को पुष्ट मुलाकात में कैसे बदलता है",
+      "focus.read": "और पढ़ें",
+      "focus.card1": "छूटी कॉलें: दो अनुत्तरित सुबहें क्या शुरू कर सकती हैं",
+      "focus.card2": "दवा दिनचर्या: ली गई, छूटी, और फॉलो-अप",
+      "focus.card3": "सहमति: स्वास्थ्य नोट्स कौन देखता है, और कौन नहीं",
+      "focus.art": "हाथों में फोन पकड़े, छूटी कॉल के बाद का चित्र"
     },
 
     mr: {
@@ -346,7 +360,14 @@ window.LOOP_I18N = (function () {
       "guide.fab": "मदत हवी?",
       "guide.title": "लूप मार्गदर्शक",
       "guide.sub": "साइटवर काय वापरायचं ते विचारा",
-      "guide.placeholder": "उदा. औषध कुठे जोडायचं?"
+      "guide.placeholder": "उदा. औषध कुठे जोडायचं?",
+      "focus.pill": "विशेष कथा",
+      "focus.title": "Loop चुकलेली कॉल पुष्ट भेटीत कशी बदलतो",
+      "focus.read": "अधिक वाचा",
+      "focus.card1": "चुकलेल्या कॉल: दोन न उत्तरलेल्या सकाळी काय घडू शकते",
+      "focus.card2": "औषध दिनचर्या: घेतली, चुकली, आणि फॉलो-अप",
+      "focus.card3": "संमती: आरोग्य नोंदी कोणाला दिसतात आणि कोणाला नाही",
+      "focus.art": "हातात फोन घेतलेल्या, चुकलेल्या कॉलनंतरचे चित्र"
     }
   };
 

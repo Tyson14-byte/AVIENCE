@@ -1310,3 +1310,21 @@
 }
 .task-remove:hover { color: var(--red-2); }
 .task-remove .icon { width: 11px; height: 11px; }
+
+.updates-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--dark-text);
+}
+
+.updates-summary::-webkit-details-marker { display: none; }
+.updates-summary::after { content: "+"; margin-left: auto; font-size: 18px; color: var(--mint-2); }
+.updates-card[open] .updates-summary::after { content: "–"; }
+.updates-card[open] .updates-summary-hint { display: none; }
+.updates-card .updates-list { margin-top: 12px; }
