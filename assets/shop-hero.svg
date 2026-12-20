@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Care kit on warm paper: pill organizer, amber medicine bottle and a glass of water">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7f1e7"/>
+      <stop offset="1" stop-color="#e9dfcd"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".42" cy=".32" r=".62">
+      <stop offset="0" stop-color="#fffaf2"/>
+      <stop offset="1" stop-color="#fffaf2" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="22"/></filter>
+    <filter id="soft2" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="10"/></filter>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <circle cx="500" cy="280" r="360" fill="url(#glow)"/>
+  <path d="M0 560h1200" stroke="#d9cdb8" stroke-width="2"/>
+  <ellipse cx="560" cy="620" rx="380" ry="46" fill="#4b4f3f" opacity=".13" filter="url(#soft)"/>
+
+  <!-- glass of water -->
+  <g opacity=".9">
+    <path d="M880 330h150l-16 250a34 34 0 0 1-34 31h-50a34 34 0 0 1-34-31z" fill="#eef1e9" opacity=".55"/>
+    <path d="M892 420h126l-11 158a24 24 0 0 1-24 22h-56a24 24 0 0 1-24-22z" fill="#cfdccf" opacity=".75"/>
+    <path d="M896 340v240" stroke="#ffffff" stroke-width="8" opacity=".7"/>
+    <ellipse cx="955" cy="332" rx="75" ry="16" fill="#f6f8f1" opacity=".8"/>
+  </g>
+
+  <!-- pill organizer -->
+  <g transform="translate(330 470)">
+    <rect x="0" y="0" width="330" height="128" rx="24" fill="#9fae96"/>
+    <rect x="0" y="0" width="330" height="34" rx="17" fill="#b7c3ac"/>
+    <g fill="#e7e2d2">
+      <rect x="18" y="46" width="64" height="64" rx="14"/>
+      <rect x="94" y="46" width="64" height="64" rx="14"/>
+      <rect x="170" y="46" width="64" height="64" rx="14"/>
+      <rect x="246" y="46" width="64" height="64" rx="14"/>
+    </g>
+    <g fill="#c9a26a">
+      <circle cx="44" cy="76" r="9"/><circle cx="122" cy="80" r="7"/><circle cx="200" cy="74" r="10"/><circle cx="270" cy="82" r="6"/>
+    </g>
+    <g fill="#cf8f6d">
+      <rect x="36" y="84" width="28" height="10" rx="5"/><rect x="192" y="84" width="24" height="9" rx="4"/>
+    </g>
+  </g>
+
+  <!-- amber bottle -->
+  <g transform="translate(610 350)">
+    <ellipse cx="80" cy="262" rx="100" ry="18" fill="#4b4f3f" opacity=".16" filter="url(#soft2)"/>
+    <rect x="22" y="60" width="116" height="196" rx="30" fill="#b98a54"/>
+    <rect x="22" y="60" width="52" height="196" rx="26" fill="#cfa269" opacity=".8"/>
+    <rect x="38" y="26" width="84" height="42" rx="12" fill="#7f6146"/>
+    <rect x="38" y="14" width="84" height="22" rx="11" fill="#8f6f51"/>
+    <rect x="38" y="118" width="84" height="96" rx="10" fill="#f2ead9"/>
+    <rect x="50" y="136" width="60" height="7" rx="3.5" fill="#c9bda6"/>
+    <rect x="50" y="154" width="44" height="6" rx="3" fill="#d6cbb5"/>
+    <rect x="50" y="170" width="52" height="6" rx="3" fill="#d6cbb5"/>
+    <rect x="34" y="76" width="10" height="160" rx="5" fill="#ffffff" opacity=".22"/>
+  </g>
+
+  <!-- loose tablets -->
+  <g fill="#e4d7bd">
+    <ellipse cx="720" cy="642" rx="20" ry="13" transform="rotate(-18 720 642)"/>
+    <ellipse cx="762" cy="656" rx="20" ry="13" transform="rotate(12 762 656)"/>
+    <ellipse cx="700" cy="668" rx="20" ry="13" transform="rotate(30 700 668)"/>
+  </g>
+  <g fill="#d7c6a6" opacity=".8">
+    <circle cx="742" cy="648" r="4"/><circle cx="708" cy="660" r="4"/>
+  </g>
+
+  <!-- sprig -->
+  <g stroke="#7d8a70" stroke-width="5" fill="none" stroke-linecap="round">
+    <path d="M160 640c30-70 42-130 36-190"/>
+    <path d="M196 500c-26-6-38-24-40-44 22 2 38 18 40 44z" fill="#94a186" stroke="none"/>
+    <path d="M190 548c26-4 40-20 44-40-22 0-40 14-44 40z" fill="#84937a" stroke="none"/>
+    <path d="M180 596c-24-2-40-16-44-34 22 0 40 12 44 34z" fill="#94a186" stroke="none"/>
+  </g>
+</svg>

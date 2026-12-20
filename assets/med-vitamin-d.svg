@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Supplement dropper bottle and softgel capsules on warm paper">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f0e6"/><stop offset="1" stop-color="#eae0cf"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".38" r=".6"><stop offset="0" stop-color="#fffaf1"/><stop offset="1" stop-color="#fffaf1" stop-opacity="0"/></radialGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="16"/></filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="400" cy="280" r="250" fill="url(#glow)"/>
+  <ellipse cx="400" cy="462" rx="180" ry="28" fill="#4b4f3f" opacity=".14" filter="url(#soft)"/>
+  <g transform="translate(330 190)">
+    <rect x="26" y="70" width="88" height="190" rx="26" fill="#b98a54"/>
+    <rect x="26" y="70" width="38" height="190" rx="19" fill="#cfa269" opacity=".85"/>
+    <rect x="40" y="36" width="60" height="38" rx="10" fill="#6f5540"/>
+    <rect x="52" y="6" width="36" height="34" rx="8" fill="#84684d"/>
+    <rect x="40" y="120" width="60" height="86" rx="10" fill="#f2ead9"/>
+    <rect x="50" y="136" width="40" height="6" rx="3" fill="#c9bda6"/>
+    <rect x="50" y="152" width="30" height="6" rx="3" fill="#d6cbb5"/>
+    <rect x="36" y="86" width="9" height="150" rx="4.5" fill="#ffffff" opacity=".22"/>
+  </g>
+  <g fill="#d9a94f" stroke="#c7963f" stroke-width="2">
+    <ellipse cx="260" cy="452" rx="30" ry="19" transform="rotate(-22 260 452)"/>
+    <ellipse cx="520" cy="458" rx="30" ry="19" transform="rotate(18 520 458)"/>
+    <ellipse cx="470" cy="486" rx="30" ry="19" transform="rotate(-8 470 486)"/>
+  </g>
+  <g transform="translate(250 300)" stroke="#7d8a70" stroke-width="4" fill="none" stroke-linecap="round">
+    <path d="M0 120c10-42 8-78-4-108"/>
+    <path d="M-2 44c-18 0-30-10-34-26 16 0 30 8 34 26z" fill="#94a186" stroke="none"/>
+    <path d="M-1 78c18-2 28-12 30-28-16 0-28 10-30 28z" fill="#84937a" stroke="none"/>
+  </g>
+</svg>
