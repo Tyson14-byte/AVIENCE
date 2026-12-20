@@ -16,9 +16,7 @@
     shop: "Shop",
     privacy: "Privacy",
     "care-nearby": "Care nearby",
-    escalation: "Escalation",
     care: "Care",
-    guardrails: "Guardrails",
     footer: "End"
   };
   var root = document.documentElement;
@@ -74,8 +72,9 @@
     i = Math.max(0, Math.min(slides.length - 1, i));
     if (!slides[i]) return;
     var left = slides[i].offsetLeft;
+    var farJump = Math.abs(i - index) > 1;
     try {
-      track.scrollTo({ left: left, behavior: smooth === false ? "auto" : "smooth" });
+      track.scrollTo({ left: left, behavior: smooth === false || farJump ? "auto" : "smooth" });
     } catch (e) {
       track.scrollLeft = left;
     }
@@ -278,10 +277,37 @@
     document.addEventListener("loop:langchange", setTop);
   }
 
+  // Escalation + guardrails are part of Privacy & safety, not standalone
+  // slides: fold their content into #privacy (wrappers keep the
+  // #escalation / #guardrails anchors working inside that slide).
+  function mergeSafetySections() {
+    var main = $("#main");
+    if (!main) return;
+    var privacy = main.querySelector("#privacy");
+    if (!privacy) return;
+    var target = privacy.querySelector(".container") || privacy;
+    ["escalation", "guardrails"].forEach(function (id) {
+      var s = null;
+      Array.prototype.slice.call(main.children).forEach(function (el) {
+        if (el.id === id) s = el;
+      });
+      if (!s) return;
+      var wrap = document.createElement("div");
+      wrap.id = id;
+      var src = s.querySelector(".container") || s;
+      Array.prototype.slice.call(src.childNodes).forEach(function (n) {
+        wrap.appendChild(n);
+      });
+      target.appendChild(wrap);
+      s.remove();
+    });
+  }
+
   function init() {
     track = $("#main");
     toggle = $("#slideToggle");
     if (!track || !toggle) return;
+    mergeSafetySections();
     collect();
     cacheNav();
     buildControls();

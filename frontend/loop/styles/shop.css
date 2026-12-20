@@ -754,7 +754,9 @@ body.consult-open { overflow: hidden; }
   border: 1px solid var(--line);
   border-radius: 18px;
   background: rgba(251, 247, 238, 0.96);
+  pointer-events: none;
 }
+.map-overlay a { pointer-events: auto; }
 .map-pin {
   display: inline-flex;
   align-items: center;
@@ -1014,9 +1016,13 @@ body.consult-open { overflow: hidden; }
   flex-direction: column;
   align-items: flex-end;
   gap: 12px;
+  /* The (hidden) panel still occupies layout space; the container must
+     not block clicks to page content underneath it. */
+  pointer-events: none;
 }
 
 .guide-fab {
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -1156,16 +1162,15 @@ body.consult-open { overflow: hidden; }
   .olostep-strip { grid-template-columns: 1fr; gap: 18px; }
   .care-grid { grid-template-columns: 1fr; }
   .map-card { min-height: 300px; }
+  /* Stack vertically instead of a horizontal strip: the map card (and
+     its Open in Maps link) must stay reachable by mouse wheel too. */
   .care-dashboard {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 8px;
+    display: grid;
+    grid-template-columns: 1fr;
   }
   .care-dashboard > article {
-    flex: 0 0 86%;
-    scroll-snap-align: start;
+    flex: initial;
+    scroll-snap-align: none;
   }
 }
 
