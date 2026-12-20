@@ -292,6 +292,7 @@
         if (el.id === id) s = el;
       });
       if (!s) return;
+      if (id === "escalation") { s.remove(); return; }
       var wrap = document.createElement("div");
       wrap.id = id;
       var src = s.querySelector(".container") || s;

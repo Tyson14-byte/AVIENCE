@@ -123,7 +123,23 @@ window.LOOP_I18N = (function () {
       "focus.card1": "Missed calls: what two unanswered mornings can trigger",
       "focus.card2": "Medicine routine: taken, missed, and followed up",
       "focus.card3": "Consent: who sees health notes, and who does not",
-      "focus.art": "Illustration of hands holding a phone after a missed call"
+      "focus.art": "Illustration of hands holding a phone after a missed call",
+      "agent.title": "Talk to Loop",
+      "agent.sub": "voice agent · English / Hindi",
+      "agent.hello": "Hello, I am Loop. How are you feeling today? Have you taken your medicine and gone for your walk?",
+      "agent.chipMedicine": "I took my medicine",
+      "agent.chipDizzy": "I feel dizzy, please help",
+      "agent.chipCall": "Please call my daughter",
+      "agent.label": "Message Loop",
+      "agent.placeholder": "Type or speak to Loop…",
+      "agent.send": "Send",
+      "agent.speak": "Speak",
+      "agent.you": "You",
+      "agent.thinking": "Loop is thinking…",
+      "agent.listening": "Listening… please speak now.",
+      "agent.micUnsupported": "Voice input is not available in this browser. Please type instead.",
+      "agent.offline": "Loop agent is offline on this page.",
+      "agent.offlineReply": "I am in demo mode here. Connect the backend and I can talk with you properly."
     },
 
     hi: {
@@ -245,7 +261,23 @@ window.LOOP_I18N = (function () {
       "focus.card1": "छूटी कॉलें: दो अनुत्तरित सुबहें क्या शुरू कर सकती हैं",
       "focus.card2": "दवा दिनचर्या: ली गई, छूटी, और फॉलो-अप",
       "focus.card3": "सहमति: स्वास्थ्य नोट्स कौन देखता है, और कौन नहीं",
-      "focus.art": "हाथों में फोन पकड़े, छूटी कॉल के बाद का चित्र"
+      "focus.art": "हाथों में फोन पकड़े, छूटी कॉल के बाद का चित्र",
+      "agent.title": "Loop से बात करें",
+      "agent.sub": "वॉइस एजेंट · English / Hindi",
+      "agent.hello": "नमस्ते, मैं Loop हूँ। आज आप कैसा महसूस कर रहे हैं? क्या आपने दवा ली और सैर की?",
+      "agent.chipMedicine": "मैंने दवा ले ली",
+      "agent.chipDizzy": "मुझे चक्कर आ रहे हैं, कृपया मदद करें",
+      "agent.chipCall": "कृपया मेरी बेटी को कॉल करें",
+      "agent.label": "Loop को संदेश लिखें",
+      "agent.placeholder": "Loop को लिखें या बोलें…",
+      "agent.send": "भेजें",
+      "agent.speak": "बोलें",
+      "agent.you": "आप",
+      "agent.thinking": "Loop सोच रहा है…",
+      "agent.listening": "सुन रहा हूँ… कृपया अब बोलें।",
+      "agent.micUnsupported": "इस ब्राउज़र में वॉइस इनपुट उपलब्ध नहीं है। कृपया लिखें।",
+      "agent.offline": "Loop एजेंट इस पेज पर ऑफलाइन है।",
+      "agent.offlineReply": "मैं यहाँ डेमो मोड में हूँ। बैकएंड कनेक्ट करें और मैं ठीक से बात करूँगा।"
     },
 
     mr: {
@@ -367,7 +399,23 @@ window.LOOP_I18N = (function () {
       "focus.card1": "चुकलेल्या कॉल: दोन न उत्तरलेल्या सकाळी काय घडू शकते",
       "focus.card2": "औषध दिनचर्या: घेतली, चुकली, आणि फॉलो-अप",
       "focus.card3": "संमती: आरोग्य नोंदी कोणाला दिसतात आणि कोणाला नाही",
-      "focus.art": "हातात फोन घेतलेल्या, चुकलेल्या कॉलनंतरचे चित्र"
+      "focus.art": "हातात फोन घेतलेल्या, चुकलेल्या कॉलनंतरचे चित्र",
+      "agent.title": "Loop शी बोला",
+      "agent.sub": "व्हॉइस एजंट · English / Hindi",
+      "agent.hello": "नमस्ते, मी Loop आहे. आज तुम्हाला कसं वाटतंय? तुम्ही औषध घेतलं आणि फेरफटका मारलात का?",
+      "agent.chipMedicine": "मी औषध घेतलं",
+      "agent.chipDizzy": "मला चक्कर येत आहेत, कृपया मदत करा",
+      "agent.chipCall": "कृपया माझ्या मुलीला कॉल करा",
+      "agent.label": "Loop ला संदेश पाठवा",
+      "agent.placeholder": "Loop ला लिहा किंवा बोला…",
+      "agent.send": "पाठवा",
+      "agent.speak": "बोला",
+      "agent.you": "तुम्ही",
+      "agent.thinking": "Loop विचार करतोय…",
+      "agent.listening": "ऐकतोय… कृपया आता बोला.",
+      "agent.micUnsupported": "या ब्राउझरमध्ये व्हॉइस इनपुट उपलब्ध नाही. कृपया लिहा.",
+      "agent.offline": "Loop एजंट या पेजवर ऑफलाइन आहे.",
+      "agent.offlineReply": "मी इथे डेमो मोडमध्ये आहे. बॅकएंड कनेक्ट करा आणि मी नीट बोलेन."
     }
   };
 

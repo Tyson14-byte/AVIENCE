@@ -216,6 +216,19 @@ check("care details: doctor + hospital with phones", b.get("doctor", {}).get("id
 s, b, _ = call("GET", "/api/care-details", member="m_meera")
 check("care details blocked without health scope", s == 403 and b.get("error", {}).get("code") == "FORBIDDEN_SCOPE", f"{s} {b}")
 
+# --- AI agent (offline templates; no token needed) ---------------------------
+s, b, _ = call("POST", "/api/agent/chat", {"message": "I took my medicine", "lang": "en"}, member="m_iyer")
+check("agent medicine intent alerts daughter", s == 200 and b.get("intent") == "medicine_taken" and any(a.get("to_member") == "m_ananya" for a in b.get("actions", [])), f"{s} {b}")
+s, b, _ = call("GET", "/api/messages", member="m_ananya", params="?member_id=m_ananya")
+check("daughter inbox has medicine confirmation", s == 200 and "medicine taken confirmed" in json.dumps(b).lower(), f"{s} {str(b)[:200]}")
+s, b, _ = call("POST", "/api/agent/chat", {"message": "I feel dizzy, please help", "lang": "en"}, member="m_iyer")
+emg_concern = b.get("concern_id")
+check("agent emergency: 112 reply + concern created", s == 200 and "112" in b.get("reply", "") and bool(emg_concern), f"{s} {b}")
+s, b, _ = call("GET", "/api/concerns", member="m_coord")
+check("coordinator sees agent concern", s == 200 and emg_concern in json.dumps(b), f"{s} {str(b)[:200]}")
+s, b, _ = call("POST", "/api/agent/chat", {"message": "hello"}, member=None)
+check("agent chat unauthenticated -> 401", s == 401, f"{s} {b}")
+
 # --- audit ---------------------------------------------------------------------
 s, b, _ = call("POST", "/api/audit/verify", {}, member="m_coord")
 check("audit chain verifies", s == 200 and b.get("valid") is True, f"{s} {b}")

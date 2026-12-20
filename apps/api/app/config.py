@@ -41,6 +41,25 @@ class Settings:
         webhook_env = _get("OLOSTEP_WEBHOOK_TOKEN")
         self.olostep_webhook_token: str = webhook_env or ("demo-webhook-token" if self.demo_mode else "")
 
+        # Voice/text AI assistant (optional, free tier is enough). Any of
+        # AI_API_KEY / GEMINI_API_KEY / GROQ_API_KEY / OPENROUTER_API_KEY
+        # works; provider is inferred from the key prefix when not set.
+        self.ai_api_key: str = (
+            _get("AI_API_KEY") or _get("GEMINI_API_KEY")
+            or _get("GROQ_API_KEY") or _get("OPENROUTER_API_KEY"))
+        _prov = _get("AI_PROVIDER").lower()
+        if not _prov and self.ai_api_key:
+            if self.ai_api_key.startswith("AIza"):
+                _prov = "gemini"
+            elif self.ai_api_key.startswith("gsk_"):
+                _prov = "groq"
+            elif self.ai_api_key.startswith("sk-or-"):
+                _prov = "openrouter"
+            else:
+                _prov = "gemini"
+        self.ai_provider: str = _prov or "gemini"
+        self.ai_model: str = _get("AI_MODEL")
+
         self.audit_private_key_b64: str = _get("AUDIT_PRIVATE_KEY_B64") or _get("AUDIT_PRIVATE_KEY")
         self.audit_public_key_pem: str = _get("AUDIT_PUBLIC_KEY")
 
@@ -75,6 +94,10 @@ class Settings:
     @property
     def live_olostep(self) -> bool:
         return bool(self.olostep_api_key)
+
+    @property
+    def live_ai(self) -> bool:
+        return bool(self.ai_api_key)
 
     def audit_private_key(self) -> Ed25519PrivateKey:
         """Load Ed25519 private key from env.

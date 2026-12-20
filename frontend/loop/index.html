@@ -55,7 +55,8 @@
     <symbol id="i-map" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></symbol>
     <symbol id="i-slide" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M18 8v8"/><path d="M21 10v4"/></symbol>
     <symbol id="i-sound-on" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></symbol>
-    <symbol id="i-sound-off" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></symbol>
+        <symbol id="i-sound-off" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
   </svg>
 
   <header class="site-header" id="top">
@@ -69,7 +70,6 @@
         <a href="#how" data-i18n="nav.loop">The loop</a>
         <a href="#demo" data-i18n="nav.consult">Consult</a>
         <a href="#privacy" data-i18n="nav.privacy">Privacy</a>
-        <a href="#escalation" data-i18n="nav.escalation">Escalation</a>
         <a href="#care" data-i18n="nav.care">Care</a>
         <a href="#shop" data-i18n="nav.shop">Shop</a>
       </nav>
@@ -410,6 +410,53 @@
 
         
 
+        <section class="d-card health-card" aria-label="Health tracker">
+          <div class="d-card-head">
+            <h3>Health tracker</h3>
+            <span class="mono subtle">today · medicine and exercise</span>
+          </div>
+          <p class="care-intro">
+            The older adult confirms each medicine and exercise themselves. Loop follows up if one is missed.
+            These details follow their consent settings: only people they allow can see them.
+          </p>
+          <div class="health-grid">
+            <div class="health-col">
+              <h4>Medicine</h4>
+              <div id="healthMedicine"><p class="care-empty">Loading today’s tracker…</p></div>
+            </div>
+            <div class="health-col">
+              <h4>Exercise</h4>
+              <div id="healthExercise"><p class="care-empty">Loading today’s tracker…</p></div>
+            </div>
+          </div>
+          <p class="health-status" id="healthStatus" aria-live="polite"></p>
+          <div class="health-week">
+            <h4>Demo week, Mon to Sun</h4>
+            <div class="health-week-grid" id="healthWeekGrid"></div>
+            <p class="health-week-note">Medicine and exercise by day in the demo story. The highlighted day follows playback.</p>
+          </div>
+        </section>
+
+        <section class="d-card agent-card" aria-label="Talk to Loop">
+          <div class="d-card-head">
+            <h3 data-i18n="agent.title">Talk to Loop</h3>
+            <span class="mono subtle" data-i18n="agent.sub">voice agent · English / Hindi</span>
+          </div>
+          <div class="agent-log" id="agentLog" aria-live="polite"></div>
+          <div class="agent-chips">
+            <button type="button" data-agent-prompt="I took my medicine" data-i18n="agent.chipMedicine">I took my medicine</button>
+            <button type="button" data-agent-prompt="I feel dizzy, please help" data-i18n="agent.chipDizzy">I feel dizzy, please help</button>
+            <button type="button" data-agent-prompt="Please call my daughter" data-i18n="agent.chipCall">Please call my daughter</button>
+          </div>
+          <form class="agent-form" id="agentForm">
+            <label class="sr-only" for="agentInput" data-i18n="agent.label">Message Loop</label>
+            <input id="agentInput" type="text" placeholder="Type or speak to Loop…" autocomplete="off" data-i18n-placeholder="agent.placeholder">
+            <button type="button" id="agentMic" class="agent-mic" data-i18n-aria="agent.speak" aria-label="Speak" title="Speak"><svg class="icon"><use href="#i-mic"/></svg></button>
+            <button type="submit" class="agent-send" data-i18n="agent.send">Send</button>
+          </form>
+          <p class="agent-status" id="agentStatus" aria-live="polite"></p>
+        </section>
+
         <p class="demo-note">
           <svg class="icon"><use href="#i-eye"/></svg>
           Fictional people and events. Consent changes in the next section apply live to these role views.
@@ -745,32 +792,7 @@
           </article>
         </div>
 
-<section class="d-card health-card" aria-label="Health tracker">
-          <div class="d-card-head">
-            <h3>Health tracker</h3>
-            <span class="mono subtle">today · medicine and exercise</span>
-          </div>
-          <p class="care-intro">
-            The older adult confirms each medicine and exercise themselves. Loop follows up if one is missed.
-            These details follow their consent settings: only people they allow can see them.
-          </p>
-          <div class="health-grid">
-            <div class="health-col">
-              <h4>Medicine</h4>
-              <div id="healthMedicine"><p class="care-empty">Loading today’s tracker…</p></div>
-            </div>
-            <div class="health-col">
-              <h4>Exercise</h4>
-              <div id="healthExercise"><p class="care-empty">Loading today’s tracker…</p></div>
-            </div>
-          </div>
-          <p class="health-status" id="healthStatus" aria-live="polite"></p>
-          <div class="health-week">
-            <h4>Demo week, Mon to Sun</h4>
-            <div class="health-week-grid" id="healthWeekGrid"></div>
-            <p class="health-week-note">Medicine and exercise by day in the demo story. The highlighted day follows playback.</p>
-          </div>
-        </section>
+
       </div>
     </section>
 
@@ -992,6 +1014,7 @@
   <script src="js/newsletter.js" defer></script>
   <script src="js/app.js" defer></script>
   <script src="js/shop.js" defer></script>
+  <script src="js/agent.js" defer></script>
   <script src="js/guide.js" defer></script>
   <script src="js/slides.js" defer></script>
 </body>

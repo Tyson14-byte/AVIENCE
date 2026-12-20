@@ -37,6 +37,7 @@ from .errors import (ApiError, forbidden, forbidden_scope, invalid_transition,
                      not_found, validation)
 from .events import hub
 from .routes import shop
+from .services import assistant as assistant_svc
 from .services import care_graph, commitment as commitment_svc
 from .services import concerns as concerns_svc
 from .services import consent as consent_svc
@@ -653,6 +654,33 @@ def care_details(actor: Member = Depends(require_actor),
         "doctor": _svc("svc_practo_kothrud"),
         "hospital": _svc("svc_manipal_kothrud"),
     }
+
+
+# --------------------------------------------------------------------------
+# voice/text AI assistant (speaks with the older adult, alerts people)
+# --------------------------------------------------------------------------
+
+_agent_hits: dict[str, list[float]] = {}
+
+
+@app.post("/api/agent/chat")
+def agent_chat(payload: dict | None = Body(default=None),
+               actor: Member = Depends(require_actor),
+               db: Session = Depends(get_session)):
+    import time as _time
+
+    payload = payload or {}
+    message = str(payload.get("message") or "").strip()
+    if not message:
+        raise validation("message is required")
+    now = _time.monotonic()
+    hits = [x for x in _agent_hits.get(actor.id, []) if now - x < 60]
+    if len(hits) >= 20:
+        raise ApiError("RATE_LIMITED", "Too many agent messages", 429)
+    hits.append(now)
+    _agent_hits[actor.id] = hits
+    lang = payload.get("lang") if payload.get("lang") in ("en", "hi", "mr") else "en"
+    return assistant_svc.respond(db, actor, message, lang)
 
 
 # --------------------------------------------------------------------------
