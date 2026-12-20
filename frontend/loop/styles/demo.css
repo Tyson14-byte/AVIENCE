@@ -1433,3 +1433,11 @@
 .agent-send:hover { background: #d5f0e6; }
 
 .agent-status { min-height: 16px; margin-top: 8px; font-size: 10.5px; color: #8fa39b; }
+
+/* Agent card now lives in the light Helper section: keep its dark surface. */
+#agent .d-card {
+  background: var(--dark);
+  border-color: rgba(14, 25, 22, 0.35);
+  color: var(--dark-text);
+  margin-top: 4px;
+}

@@ -229,6 +229,9 @@ check("coordinator sees agent concern", s == 200 and emg_concern in json.dumps(b
 s, b, _ = call("POST", "/api/agent/chat", {"message": "hello"}, member=None)
 check("agent chat unauthenticated -> 401", s == 401, f"{s} {b}")
 
+s, b, _ = call("POST", "/api/agent/chat", {"message": "hello", "lang": "en"}, member="m_iyer")
+check("agent greeting names Helper", s == 200 and "Helper" in b.get("reply", ""), f"{s} {b}")
+
 # --- audit ---------------------------------------------------------------------
 s, b, _ = call("POST", "/api/audit/verify", {}, member="m_coord")
 check("audit chain verifies", s == 200 and b.get("valid") is True, f"{s} {b}")

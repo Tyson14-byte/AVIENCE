@@ -39,8 +39,8 @@ EMERGENCY = "112 / 108"
 
 T = {
     "greeting": {
-        "en": "Hello, I am Loop. How are you feeling today? Have you taken your medicine and gone for your walk?",
-        "hi": "नमस्ते, मैं Loop हूँ। आज आप कैसा महसूस कर रहे हैं? क्या आपने दवा ली और सैर की?",
+        "en": "Hello, I am Helper. How are you feeling today? Have you taken your medicine and gone for your walk?",
+        "hi": "नमस्ते, मैं Helper हूँ। आज आप कैसा महसूस कर रहे हैं? क्या आपने दवा ली और सैर की?",
     },
     "medicine_taken": {
         "en": "Wonderful, thank you for confirming. I have told your daughter that your medicine is taken.",
@@ -138,13 +138,15 @@ def _llm_reply(message: str, lang: str) -> str | None:
     import httpx
 
     system = (
-        "You are Loop, a warm care-coordination voice assistant for an older adult living alone. "
+        "You are Helper, a warm care-coordination voice assistant for an older adult living alone. "
         f"Reply in {'Hindi (Devanagari)' if lang == 'hi' else 'simple English'}, in at most 3 short sentences, "
         "suitable to be spoken aloud. Never diagnose, never advise on medication or dosage, never say someone "
         "is fine. If there are signs of emergency, tell them to call 112 or 108 now. Other people (daughter, "
         "neighbour, coordinator) are being alerted separately by the system."
     )
     provider = settings.ai_provider
+    if provider == "qwen":  # Qwen free models run via OpenRouter
+        provider = "openrouter"
     try:
         if provider == "groq":
             model = settings.ai_model or "llama-3.3-70b-versatile"
@@ -158,7 +160,7 @@ def _llm_reply(message: str, lang: str) -> str | None:
             resp.raise_for_status()
             return resp.json()["choices"][0]["message"]["content"].strip() or None
         if provider == "openrouter":
-            model = settings.ai_model or "meta-llama/llama-3.3-70b-instruct:free"
+            model = settings.ai_model or "qwen/qwen-2.5-72b-instruct:free"
             resp = httpx.post(
                 "https://openrouter.ai/api/v1/chat/completions",
                 headers={"Authorization": f"Bearer {settings.ai_api_key}"},
@@ -169,7 +171,7 @@ def _llm_reply(message: str, lang: str) -> str | None:
             resp.raise_for_status()
             return resp.json()["choices"][0]["message"]["content"].strip() or None
         # Default: Google Gemini (free AI Studio key)
-        model = settings.ai_model or "gemini-2.0-flash"
+        model = settings.ai_model or "gemini-2.5-flash"
         resp = httpx.post(
             f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
             params={"key": settings.ai_api_key},

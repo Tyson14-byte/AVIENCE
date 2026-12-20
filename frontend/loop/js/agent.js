@@ -34,7 +34,7 @@
     item.className = "agent-msg " + (mine ? "user" : "bot");
     var name = document.createElement("span");
     name.className = "agent-who";
-    name.textContent = mine ? t("agent.you") : "Loop";
+    name.textContent = mine ? t("agent.you") : t("agent.name");
     var body = document.createElement("p");
     body.textContent = text;
     item.appendChild(name);
@@ -77,7 +77,7 @@
   function speakReply(reply) {
     if (!window.LoopSound || !window.LoopSound.enabled()) return;
     window.LoopSound.unlock();
-    window.LoopSound.narrate([{ speaker: "loop", text: reply, hi: reply }]);
+    window.LoopSound.narrate([{ speaker: "loop", label: t("agent.name"), text: reply, hi: reply }]);
   }
 
   function send(text) {

@@ -72,6 +72,7 @@
         <a href="#privacy" data-i18n="nav.privacy">Privacy</a>
         <a href="#care" data-i18n="nav.care">Care</a>
         <a href="#shop" data-i18n="nav.shop">Shop</a>
+        <a href="#agent" data-i18n="nav.agent">Helper</a>
       </nav>
       <div class="nav-actions">
         <div class="lang-switch" role="group" aria-label="Language">
@@ -437,25 +438,7 @@
           </div>
         </section>
 
-        <section class="d-card agent-card" aria-label="Talk to Loop">
-          <div class="d-card-head">
-            <h3 data-i18n="agent.title">Talk to Loop</h3>
-            <span class="mono subtle" data-i18n="agent.sub">voice agent · English / Hindi</span>
-          </div>
-          <div class="agent-log" id="agentLog" aria-live="polite"></div>
-          <div class="agent-chips">
-            <button type="button" data-agent-prompt="I took my medicine" data-i18n="agent.chipMedicine">I took my medicine</button>
-            <button type="button" data-agent-prompt="I feel dizzy, please help" data-i18n="agent.chipDizzy">I feel dizzy, please help</button>
-            <button type="button" data-agent-prompt="Please call my daughter" data-i18n="agent.chipCall">Please call my daughter</button>
-          </div>
-          <form class="agent-form" id="agentForm">
-            <label class="sr-only" for="agentInput" data-i18n="agent.label">Message Loop</label>
-            <input id="agentInput" type="text" placeholder="Type or speak to Loop…" autocomplete="off" data-i18n-placeholder="agent.placeholder">
-            <button type="button" id="agentMic" class="agent-mic" data-i18n-aria="agent.speak" aria-label="Speak" title="Speak"><svg class="icon"><use href="#i-mic"/></svg></button>
-            <button type="submit" class="agent-send" data-i18n="agent.send">Send</button>
-          </form>
-          <p class="agent-status" id="agentStatus" aria-live="polite"></p>
-        </section>
+        
 
         <p class="demo-note">
           <svg class="icon"><use href="#i-eye"/></svg>
@@ -887,6 +870,36 @@
             <span class="olostep-idle" data-i18n="shop.olostepIdle">No checks yet this session. Pick a product and press Check.</span>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="section agent-section" id="agent">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Helper</p>
+          <h2 data-i18n="agent.sectionTitle">Talk to Helper.</h2>
+          <p class="section-lede" data-i18n="agent.sectionLede">Ask about medicine, a walk, or help contacting family, neighbours or the clinic. Helper replies in English or Hindi and alerts the right people when needed.</p>
+        </div>
+
+        <section class="d-card agent-card" aria-label="Talk to Loop">
+          <div class="d-card-head">
+            <h3 data-i18n="agent.title">Talk to Loop</h3>
+            <span class="mono subtle" data-i18n="agent.sub">voice agent · English / Hindi</span>
+          </div>
+          <div class="agent-log" id="agentLog" aria-live="polite"></div>
+          <div class="agent-chips">
+            <button type="button" data-agent-prompt="I took my medicine" data-i18n="agent.chipMedicine">I took my medicine</button>
+            <button type="button" data-agent-prompt="I feel dizzy, please help" data-i18n="agent.chipDizzy">I feel dizzy, please help</button>
+            <button type="button" data-agent-prompt="Please call my daughter" data-i18n="agent.chipCall">Please call my daughter</button>
+          </div>
+          <form class="agent-form" id="agentForm">
+            <label class="sr-only" for="agentInput" data-i18n="agent.label">Message Loop</label>
+            <input id="agentInput" type="text" placeholder="Type or speak to Loop…" autocomplete="off" data-i18n-placeholder="agent.placeholder">
+            <button type="button" id="agentMic" class="agent-mic" data-i18n-aria="agent.speak" aria-label="Speak" title="Speak"><svg class="icon"><use href="#i-mic"/></svg></button>
+            <button type="submit" class="agent-send" data-i18n="agent.send">Send</button>
+          </form>
+          <p class="agent-status" id="agentStatus" aria-live="polite"></p>
+        </section>
       </div>
     </section>
 

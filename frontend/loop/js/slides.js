@@ -14,6 +14,7 @@
     stories: "Stories",
     demo: "Consult",
     shop: "Shop",
+    agent: "Helper",
     privacy: "Privacy",
     "care-nearby": "Care nearby",
     care: "Care",

@@ -55,6 +55,7 @@ window.LoopSound = (function () {
   };
 
   function speakerName(line) {
+    if (line.label) return line.label;
     var profile = PROFILES[line.speaker] || PROFILES.loop;
     var actors = (window.LOOP_DATA && window.LOOP_DATA.ACTORS) || {};
     var name;
